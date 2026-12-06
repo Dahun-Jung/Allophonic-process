@@ -1,2 +1,2 @@
 # Allophonic-process
-educational web site for learners who study allophnic process in Phonology
+educational web site for learners who study allophonic processes in phonology
