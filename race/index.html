@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f6f8fa" />
+<title>Allophonic Race — Allophonic Process</title>
+<meta name="description" content="A 3D obstacle race: run the knight to the castle by picking the right door for each allophonic-process question." />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+:root { --teal:#216f65; --teal-light:#e9f2ef; --muted:#64717d; --border:#e2e7eb; --ink:#24313e; --bg:#f6f8fa; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 17px; line-height: 1.6; }
+a { color: var(--teal); text-decoration: none; }
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 3px solid #398d81; outline-offset: 3px; }
+.top { position: sticky; top: 0; z-index: 5; background: rgba(246,248,250,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border); }
+.top-in { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; }
+.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; background: #fff; padding: 3px; }
+.lang button { border: 0; background: none; border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--teal); color: #fff; }
+main { max-width: 1080px; margin: 0 auto; padding: 22px 16px 60px; }
+h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.25; letter-spacing: -.3px; }
+.badge { display: inline-block; vertical-align: middle; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #126348; background: #dff3ea; }
+.intro { margin: 0 0 18px; color: #3d4b57; max-width: 760px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px 22px; align-items: end; margin-bottom: 16px; }
+.field label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #3d4b57; margin-bottom: 4px; }
+.field output { color: var(--teal); }
+.field input[type=range] { width: 100%; accent-color: var(--teal); }
+.start { border: 0; border-radius: 12px; background: var(--teal); color: #fff; font-weight: 800; padding: 12px 24px; font-size: 17px; }
+.start:hover { background: #1a5c54; }
+details.procs { grid-column: 1 / -1; }
+details.procs summary { font-size: 14px; font-weight: 700; color: #3d4b57; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 4px 11px; font-size: 14px; color: #3d4b57; }
+.chip[aria-pressed="true"] { background: var(--teal-light); border-color: #9cc7bb; color: #174f47; font-weight: 700; }
+.chip-row-actions { margin-top: 8px; display: flex; gap: 12px; font-size: 13px; }
+.chip-row-actions button { border: 0; background: none; color: var(--teal); padding: 0; font-weight: 700; }
+.result { margin-top: 16px; display: none; }
+.result.show { display: block; }
+.result h2 { margin: 0 0 4px; font-size: 22px; }
+.result p { margin: 4px 0; }
+.result .new { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #fff3c9; color: #8a6400; font-size: 13px; font-weight: 800; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 700; font-size: 13px; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; } th.n { text-align: right; }
+.again { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+.again a, .again button { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 700; font-size: 15px; color: var(--teal); }
+.again .primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.best { margin-top: 12px; font-size: 14px; color: var(--muted); }
+.privacy { margin-top: 26px; font-size: 13px; color: var(--muted); }
+@media (max-width: 720px) {
+  .setup { grid-template-columns: 1fr; }
+  .start { width: 100%; }
+  h1 { font-size: 26px; }
+  #tr-root .tr-choices { grid-template-columns: 1fr !important; }
+}
+/* Allophonic Race: colours follow the Allophonic Process site */
+.tr-hidden { display: none !important; }
+#tr-root { --g: #1f5c4b; --g2: #2f7a63; color: #22313a; font-family: inherit; }
+#tr-root * { box-sizing: border-box; }
+#tr-root .tr-stage { position: relative; border-radius: 16px; overflow: hidden; background: #bfe6ff; border: 1px solid #cfe2ea; }
+#tr-root .tr-canvas { display: block; width: 100%; }
+#tr-root .tr-msg { padding: 20px; text-align: center; }
+
+/* overlays on the 3D scene */
+#tr-root .tr-center { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+#tr-root .tr-hello { background: rgba(255,255,255,.88); padding: 14px 22px; border-radius: 14px; font-size: 16px; line-height: 1.7; color: #355; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+#tr-root .tr-big { font-size: 92px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 var(--g), 0 8px 24px rgba(0,0,0,.25); opacity: 0; }
+#tr-root .tr-big.show { opacity: 1; }
+#tr-root .tr-big.end { top: 40%; pointer-events: auto; }
+#tr-root .tr-end { background: rgba(255,255,255,.95); color: #22313a; text-shadow: none; font-size: 16px; font-weight: 500; padding: 18px 30px 14px; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.18); min-width: 280px; }
+#tr-root .tr-end h2 { margin: 0 0 6px; color: var(--g); font-size: 30px; }
+#tr-root .tr-end p { margin: 4px 0; }
+#tr-root .tr-end .big { font-size: 20px; font-weight: 800; }
+#tr-root .tr-end .muted { color: #7a8b84; font-size: 13px; }
+#tr-root .tr-grade { display: inline-block; width: 74px; height: 74px; line-height: 74px; border-radius: 50%; font-size: 44px; font-weight: 900; color: #fff; margin: 4px 0 8px; }
+#tr-root .gS { background: linear-gradient(135deg, #f5c542, #e08a1e); } #tr-root .gA { background: #3a9d7c; }
+#tr-root .gB { background: #4f86d6; } #tr-root .gC { background: #9aa3ad; }
+
+#tr-root .tr-hud { position: absolute; left: 14px; right: 14px; top: 12px; display: flex; align-items: center; gap: 14px; }
+#tr-root .tr-prog { position: relative; flex: 1; height: 12px; border-radius: 99px; background: rgba(255,255,255,.75); }
+#tr-root .tr-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: var(--g2); transition: width .4s; }
+#tr-root .tr-prog-dot { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; border: 4px solid var(--g); transition: left .4s; }
+#tr-root .tr-flag { position: absolute; right: -6px; top: -16px; font-size: 22px; }
+#tr-root .tr-count, #tr-root .tr-clock { background: rgba(255,255,255,.9); border-radius: 10px; padding: 5px 10px; font-weight: 800; color: var(--g); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#tr-root .tr-pop { position: absolute; left: 50%; top: 24%; transform: translateX(-50%); font-size: 30px; font-weight: 900; opacity: 0; pointer-events: none; text-shadow: 0 2px 0 #fff, 0 0 14px #fff; }
+#tr-root .tr-pop.show { animation: tr-pop 1s ease-out; }
+#tr-root .tr-pop.good { color: var(--g); } #tr-root .tr-pop.bad { color: #c0392b; }
+@keyframes tr-pop { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -24px); } }
+
+/* question panel at the bottom of the scene */
+#tr-root .tr-stage { background: #fff; }
+#tr-root .tr-q { background: #fff; border-top: 1px solid #dbe6e0; padding: 10px 14px 10px; min-height: 150px; opacity: .35; transition: opacity .3s; }
+#tr-root .tr-q.show { opacity: 1; }
+#tr-root .tr-timer { height: 8px; border-radius: 99px; background: #e8eeea; overflow: hidden; margin-bottom: 8px; }
+#tr-root .tr-timer span { display: block; height: 100%; width: 100%; background: #3a9d7c; }
+#tr-root .tr-timer span.mid { background: #e2a93b; } #tr-root .tr-timer span.low { background: #d64545; }
+#tr-root .tr-proc { display: inline-block; font-size: 12px; font-weight: 700; color: var(--g); background: #e6f2ec; border-radius: 6px; padding: 2px 8px; }
+#tr-root .tr-text { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 6px 0 8px; }
+#tr-root .tr-choices { display: grid; gap: 8px; grid-template-columns: repeat(var(--n, 2), 1fr); }
+#tr-root .tr-choices.n2 { --n: 2; } #tr-root .tr-choices.n3 { --n: 3; } #tr-root .tr-choices.n4 { --n: 4; }
+#tr-root .tr-choices button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 15px; line-height: 1.35; padding: 8px 10px; border-radius: 10px;
+  border: 2px solid #d5e3dc; background: #f7fbf9; color: inherit; cursor: pointer; }
+#tr-root .tr-choices button.on { border-color: var(--g); background: #e3f3ea; box-shadow: 0 0 0 3px rgba(47,122,99,.18); }
+#tr-root .tr-choices button.right { border-color: #3a9d7c; background: #e4f4ec; }
+#tr-root .tr-choices button.wrong { border-color: #d64545; background: #fbe9e9; }
+#tr-root .tr-choices button:disabled { opacity: 1; cursor: default; }
+#tr-root .tr-choices kbd { flex: none; font: 700 13px/1 monospace; padding: 4px 7px; border-radius: 5px; background: var(--g); color: #fff; }
+#tr-root .tr-keys { margin: 6px 0 0; font-size: 12px; color: #7a8b84; }
+#tr-root .tr-fb { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) scale(.9); width: min(560px, 90%); background: #fff; border-radius: 16px;
+  border-top: 6px solid #d64545; padding: 16px 20px; box-shadow: 0 12px 36px rgba(0,0,0,.25); line-height: 1.6; opacity: 0; pointer-events: none; transition: .25s; }
+#tr-root .tr-fb.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+#tr-root .tr-fb p { margin: 0 0 8px; }
+#tr-root .tr-fb button { padding: 8px 18px; border: 0; border-radius: 9px; background: var(--g); color: #fff; font-weight: 800; cursor: pointer; }
+@media (max-width: 640px) {
+  #tr-root .tr-choices { grid-template-columns: 1fr 1fr !important; }
+  #tr-root .tr-text { font-size: 15px; } #tr-root .tr-big { font-size: 64px; }
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="back" href="../#lab" data-t="back">← Allophonic Process · Lab</a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ko">한국어</button></div>
+</div></header>
+<main>
+  <h1><span data-t="title">Allophonic Race</span><span class="badge" data-t="beta">Beta</span></h1>
+  <p class="intro" data-t="intro"></p>
+  <section class="card setup" aria-label="Race settings">
+    <div class="field"><label for="n"><span data-t="n"></span><output id="n-out">10</output></label><input id="n" type="range" min="5" max="20" step="1" value="10" /></div>
+    <div class="field"><label for="sec"><span data-t="sec"></span><output id="sec-out">10</output></label><input id="sec" type="range" min="6" max="20" step="1" value="10" /></div>
+    <button class="start" id="start" type="button" data-t="start"></button>
+    <details class="procs"><summary data-t="procs"></summary>
+      <div class="chips" id="chips"></div>
+      <div class="chip-row-actions"><button type="button" id="all" data-t="all"></button><button type="button" id="none" data-t="none"></button></div>
+    </details>
+  </section>
+  <div id="tr-root"></div>
+  <section class="card result" id="result" aria-live="polite"></section>
+  <p class="best" id="best"></p>
+  <p class="privacy" data-t="privacy"></p>
+</main>
+<script>window.RACE_BANK = {"procs":[{"id":"aspiration","en":"Aspiration","ko":"기식음화 (Aspiration)"},{"id":"flapping","en":"Flapping","ko":"설탄음화 (Flapping)"},{"id":"affrication","en":"Affrication","ko":"파찰음화 (Affrication)"},{"id":"palatalization","en":"Palatalization","ko":"구개음화 (Palatalization)"},{"id":"glottal-replacement","en":"Glottal stop replacement","ko":"성문 폐쇄음 대체 (Glottal replacement)"},{"id":"nt-simplification","en":"/nt/ simplification","ko":"/nt/ 단순화"},{"id":"interdental-deletion","en":"Elision of interdentals","ko":"치간음 탈락 (Elision)"},{"id":"nasal-assimilation","en":"Place assimilation of nasals","ko":"비음의 조음 위치 동화"},{"id":"vowel-nasalization","en":"Vowel nasalization","ko":"모음 비음화 (Vowel nasalization)"},{"id":"pre-voiceless-shortening","en":"Pre-voiceless shortening","ko":"무성음 앞 모음 단축"},{"id":"open-syllable-lengthening","en":"Open-syllable lengthening","ko":"개음절 모음 장음화"},{"id":"pre-sonorant-lengthening","en":"Pre-sonorant lengthening","ko":"공명음 앞 모음 장음화"},{"id":"unstressed-shortening","en":"Unstressed-syllable vowel shortening","ko":"비강세 음절 모음 단축"},{"id":"r-coloring","en":"R-coloring","ko":"r 음색화 (R-coloring)"},{"id":"l-coloring","en":"L-coloring","ko":"l 음색화 (L-coloring)"},{"id":"vowel-reduction","en":"Vowel reduction","ko":"모음 약화 (Vowel reduction)"},{"id":"plural-endings","en":"Realization of plurals","ko":"복수 어미의 실현"},{"id":"weak-forms","en":"Strong & weak forms","ko":"기능어의 강형과 약형"}],"items":[{"id":"course:aspiration:0","p":"aspiration","q":{"en":"Which word has an aspirated [tʰ]?","ko":"기식음 [tʰ]가 나는 단어는?"},"c":[{"en":"stop","ko":"stop"},{"en":"cat","ko":"cat"},{"en":"return","ko":"return"},{"en":"city","ko":"city"}],"a":2,"x":{"en":"In return /ɹɪˈtɝn/, /t/ begins the stressed second syllable. In stop it follows /s/, in cat it is word-final, and in city it begins an unstressed syllable.","ko":"return /ɹɪˈtɝn/에서 /t/는 강세가 있는 둘째 음절의 맨 앞입니다. stop은 /s/ 뒤, cat은 단어 끝, city는 비강세 음절이라 기식이 없습니다."}},{"id":"course:aspiration:1","p":"aspiration","q":{"en":"By the rules on this site, which transcription of potato /pəˈteɪto/ is correct?","ko":"이 사이트의 규칙대로라면 potato /pəˈteɪto/의 올바른 전사는?"},"c":[{"en":"[pʰəˈtʰeɪtʰo]","ko":"[pʰəˈtʰeɪtʰo]"},{"en":"[pəˈtʰeɪɾo]","ko":"[pəˈtʰeɪɾo]"},{"en":"[pʰəˈteɪɾo]","ko":"[pʰəˈteɪɾo]"},{"en":"[pəˈteɪtʰo]","ko":"[pəˈteɪtʰo]"}],"a":1,"x":{"en":"Only the /t/ that begins the stressed syllable is aspirated. The first /p/ begins an unstressed syllable, and the second /t/ is between vowels before an unstressed syllable, so it becomes a flap [ɾ].","ko":"강세 음절을 시작하는 /t/만 기식음이 됩니다. 첫 /p/는 비강세 음절이고, 둘째 /t/는 모음 사이이면서 뒤가 비강세라 설탄음 [ɾ]이 됩니다."}},{"id":"course:aspiration:2","p":"aspiration","q":{"en":"Why is the /p/ in spin unaspirated even though the syllable is stressed?","ko":"spin은 강세 음절인데도 /p/에 기식이 없는 이유는?"},"c":[{"en":"/s/ comes first, so /p/ is not at the beginning of the stressed syllable.","ko":"/s/가 먼저 와서 /p/가 강세 음절의 맨 앞이 아니기 때문이다."},{"en":"/p/ becomes voiced after /s/.","ko":"/s/ 뒤에서 /p/가 유성음이 되기 때문이다."},{"en":"Short words are never aspirated.","ko":"짧은 단어에는 기식이 생기지 않기 때문이다."}],"a":0,"x":{"en":"The rule looks at the first position of the stressed syllable. In spin that position belongs to /s/. The /p/ stays voiceless; it simply lacks the puff of air.","ko":"규칙은 강세 음절의 첫 자리를 봅니다. spin에서는 그 자리를 /s/가 차지합니다. /p/는 여전히 무성음이고, 바람만 없을 뿐입니다."}},{"id":"course:flapping:0","p":"flapping","q":{"en":"Which word does NOT have a flap in American English?","ko":"미국 영어에서 설탄음이 나지 않는 단어는?"},"c":[{"en":"water","ko":"water"},{"en":"city","ko":"city"},{"en":"hotel","ko":"hotel"},{"en":"ladder","ko":"ladder"}],"a":2,"x":{"en":"In hotel /hoˈtɛl/, /t/ begins the stressed syllable, so it is aspirated [tʰ]. The others have /t/ or /d/ before an unstressed syllable.","ko":"hotel /hoˈtɛl/의 /t/는 강세 음절의 맨 앞이라 기식음 [tʰ]가 됩니다. 나머지는 모두 비강세 음절 앞의 /t/나 /d/입니다."}},{"id":"course:flapping:1","p":"flapping","q":{"en":"Which pair can sound identical because of flapping?","ko":"설탄음화 때문에 똑같이 들릴 수 있는 단어쌍은?"},"c":[{"en":"attic – attack","ko":"attic – attack"},{"en":"atom – atomic","ko":"atom – atomic"},{"en":"latter – ladder","ko":"latter – ladder"}],"a":2,"x":{"en":"Both /t/ in latter and /d/ in ladder become [ɾ], giving [ˈlæɾɚ]. The /t/–/d/ contrast is neutralized in this position.","ko":"latter의 /t/와 ladder의 /d/가 모두 [ɾ]이 되어 [ˈlæɾɚ]로 같아집니다. 이 자리에서 /t/와 /d/의 대립이 사라지는(중화되는) 것입니다."}},{"id":"course:flapping:2","p":"flapping","q":{"en":"Why is there no flap in sanitary /ˈsænɪˌtɛɹi/?","ko":"sanitary /ˈsænɪˌtɛɹi/에서 설탄음이 나지 않는 이유는?"},"c":[{"en":"The /t/ is in a syllable with secondary stress.","ko":"/t/가 제2강세가 있는 음절에 있기 때문이다."},{"en":"There is no vowel before the /t/.","ko":"/t/ 앞에 모음이 없기 때문이다."},{"en":"Flapping only applies to /d/.","ko":"설탄음화는 /d/에만 적용되기 때문이다."}],"a":0,"x":{"en":"The target cannot be in a stressed syllable, and this includes secondary stress.","ko":"대상인 /t, d/는 강세 음절에 있으면 안 되며, 제2강세도 여기에 포함됩니다."}},{"id":"course:affrication:0","p":"affrication","q":{"en":"Which word contains the affrication environment?","ko":"파찰음화 환경이 있는 단어는?"},"c":[{"en":"stuck","ko":"stuck"},{"en":"truck","ko":"truck"},{"en":"tuck","ko":"tuck"},{"en":"twin","ko":"twin"}],"a":1,"x":{"en":"Only truck has /t/ followed by /ɹ/ in the onset.","ko":"두음에서 /t/ 뒤에 /ɹ/가 오는 단어는 truck뿐입니다."}},{"id":"course:affrication:1","p":"affrication","q":{"en":"In which word does the second syllable begin with the affrication environment?","ko":"둘째 음절이 파찰음화 환경으로 시작하는 단어는?"},"c":[{"en":"country","ko":"country"},{"en":"counter","ko":"counter"},{"en":"county","ko":"county"}],"a":0,"x":{"en":"country /ˈkʌn.tɹi/ has the onset /tɹ/. counter has /t/ before [ɚ], and county has /t/ before /i/.","ko":"country /ˈkʌn.tɹi/의 둘째 음절 두음이 /tɹ/입니다. counter는 [ɚ] 앞, county는 /i/ 앞의 /t/입니다."}},{"id":"course:affrication:2","p":"affrication","q":{"en":"Why do English-speaking children misspell train as chrain?","ko":"영어권 어린이들이 train을 chrain으로 잘못 쓰는 이유는?"},"c":[{"en":"Before /ɹ/, /t/ is made behind the alveolar ridge with friction, so it sounds like [tʃ].","ko":"/ɹ/ 앞에서 /t/가 치조 뒤쪽에서 마찰과 함께 나서 [tʃ]처럼 들리기 때문이다."},{"en":"Children cannot pronounce /t/.","ko":"아이들은 /t/를 발음하지 못하기 때문이다."},{"en":"The /ɹ/ is deleted.","ko":"/ɹ/가 탈락하기 때문이다."}],"a":0,"x":{"en":"The tongue moves to the position where [tʃ] is produced, so children spell what they hear.","ko":"혀가 [tʃ]를 내는 위치로 이동하기 때문에 아이들이 들리는 대로 쓰는 것입니다."}},{"id":"course:palatalization:0","p":"palatalization","q":{"en":"How is don't you usually pronounced in connected speech?","ko":"연결 발화에서 don't you는 보통 어떻게 발음될까요?"},"c":[{"en":"[ˈdontʃu]","ko":"[ˈdontʃu]"},{"en":"[ˈdondʒu]","ko":"[ˈdondʒu]"},{"en":"[ˈdonju]","ko":"[ˈdonju]"}],"a":0,"x":{"en":"/t/ + /j/ gives voiceless [tʃ]; voicing does not change.","ko":"/t/ + /j/는 무성 [tʃ]가 됩니다. 유무성은 바뀌지 않습니다."}},{"id":"course:palatalization:1","p":"palatalization","q":{"en":"How is could you usually pronounced in connected speech?","ko":"연결 발화에서 could you는 보통 어떻게 발음될까요?"},"c":[{"en":"[ˈkʊtʃu]","ko":"[ˈkʊtʃu]"},{"en":"[ˈkʊdʒu]","ko":"[ˈkʊdʒu]"},{"en":"[ˈkʊʒu]","ko":"[ˈkʊʒu]"}],"a":1,"x":{"en":"/d/ + /j/ gives voiced [dʒ]. [tʃ] would wrongly change the voicing.","ko":"/d/ + /j/는 유성 [dʒ]가 됩니다. [tʃ]는 유무성을 잘못 바꾼 것입니다."}},{"id":"course:palatalization:2","p":"palatalization","q":{"en":"Which phrase will NOT show this palatalization?","ko":"구개음화가 일어나지 않는 구는?"},"c":[{"en":"last year","ko":"last year"},{"en":"at noon","ko":"at noon"},{"en":"had you","ko":"had you"}],"a":1,"x":{"en":"at noon has no /j/ after the /t/. last year (/t/ + /j/) and had you (/d/ + /j/) both have the trigger.","ko":"at noon은 /t/ 뒤에 /j/가 없습니다. last year(/t/ + /j/)와 had you(/d/ + /j/)에는 원인 소리가 있습니다."}},{"id":"course:glottal-replacement:0","p":"glottal-replacement","q":{"en":"In which word is /t/ most likely to be replaced by [ʔ]?","ko":"/t/가 [ʔ]로 바뀔 가능성이 가장 높은 단어는?"},"c":[{"en":"attraction","ko":"attraction"},{"en":"Atlanta","ko":"Atlanta"},{"en":"tea","ko":"tea"}],"a":1,"x":{"en":"In Atlanta [əʔˈlæntə], /t/ closes the first syllable before /l/. In attraction and tea, /t/ is in the onset.","ko":"Atlanta [əʔˈlæntə]에서 /t/는 /l/ 앞, 첫 음절의 끝 자리입니다. attraction과 tea의 /t/는 두음입니다."}},{"id":"course:glottal-replacement:1","p":"glottal-replacement","q":{"en":"Why is *[əˈʔɹoʃəs] wrong for atrocious?","ko":"atrocious를 *[əˈʔɹoʃəs]로 발음하면 틀린 이유는?"},"c":[{"en":"The /t/ is in the onset [ə.t̠ɹo.ʃəs], not syllable-final.","ko":"/t/가 음절 끝이 아니라 두음 [ə.t̠ɹo.ʃəs]에 있기 때문이다."},{"en":"Glottal stops never occur before /ɹ/.","ko":"/ɹ/ 앞에서는 성문음이 절대 나지 않기 때문이다."},{"en":"atrocious has no stressed syllable.","ko":"atrocious에는 강세 음절이 없기 때문이다."}],"a":0,"x":{"en":"/tɹ/ is a possible onset, so /t/ belongs to the second syllable. Replacement applies only to syllable-final /t/.","ko":"/tɹ/는 가능한 두음이므로 /t/는 둘째 음절에 속합니다. 대체는 음절 끝의 /t/에만 적용됩니다."}},{"id":"course:glottal-replacement:2","p":"glottal-replacement","q":{"en":"What does the transcription [ʔt] represent?","ko":"[ʔt]라는 전사는 무엇을 나타낼까요?"},"c":[{"en":"A preglottalized /t/: a glottal closure together with the /t/","ko":"성문음이 앞에 붙은 /t/: 성문 폐쇄와 /t/가 함께 남"},{"en":"Two separate /t/ sounds","ko":"서로 다른 /t/ 소리 두 개"},{"en":"An aspirated /t/","ko":"기식음 /t/"}],"a":0,"x":{"en":"Both the glottal stop and the preglottalized /t/ are allophones of /t/. In [ʔt] the oral /t/ is still there.","ko":"성문 폐쇄음과 성문음이 앞에 붙은 /t/는 모두 /t/의 이음입니다. [ʔt]에는 구강 /t/가 여전히 남아 있습니다."}},{"id":"course:nt-simplification:0","p":"nt-simplification","q":{"en":"In which word can /t/ be lost?","ko":"/t/가 탈락할 수 있는 단어는?"},"c":[{"en":"contain","ko":"contain"},{"en":"painting","ko":"painting"},{"en":"entwined","ko":"entwined"},{"en":"intend","ko":"intend"}],"a":1,"x":{"en":"In painting /ˈpeɪntɪŋ/, /t/ follows /n/ in an unstressed syllable. In the others, /t/ begins a stressed syllable.","ko":"painting /ˈpeɪntɪŋ/의 /t/는 /n/ 뒤, 비강세 음절에 있습니다. 나머지는 /t/가 강세 음절을 시작합니다."}},{"id":"course:nt-simplification:1","p":"nt-simplification","q":{"en":"In a listening test, the speaker says [ˈsɛnɚ]. Which word could it be?","ko":"듣기 시험에서 [ˈsɛnɚ]라고 들렸습니다. 어떤 단어일 수 있을까요?"},"c":[{"en":"center","ko":"center"},{"en":"sender","ko":"sender"},{"en":"censor","ko":"censor"}],"a":0,"x":{"en":"center /ˈsɛntɚ/ loses its /t/ after /n/. sender would keep [d] (or [nd]), and censor has [s].","ko":"center /ˈsɛntɚ/는 /n/ 뒤의 /t/가 탈락합니다. sender는 [d]가, censor는 [s]가 남습니다."}},{"id":"course:nt-simplification:2","p":"nt-simplification","q":{"en":"Why does the /t/ in entwined stay?","ko":"entwined에서 /t/가 유지되는 이유는?"},"c":[{"en":"It begins a stressed syllable.","ko":"강세 음절을 시작하기 때문이다."},{"en":"It comes before a vowel.","ko":"모음 앞에 있기 때문이다."},{"en":"/n/ is never followed by deletion.","ko":"/n/ 뒤에서는 탈락이 일어나지 않기 때문이다."}],"a":0,"x":{"en":"entwined /ɪnˈtwaɪnd/: /t/ begins the stressed syllable, so the 'unstressed' condition is not met.","ko":"entwined /ɪnˈtwaɪnd/의 /t/는 강세 음절을 시작하므로 '비강세' 조건을 충족하지 않습니다."}},{"id":"course:interdental-deletion:0","p":"interdental-deletion","q":{"en":"Which phrase can show /θ/ deletion?","ko":"/θ/ 탈락이 일어날 수 있는 구는?"},"c":[{"en":"both arms","ko":"both arms"},{"en":"month since","ko":"month since"},{"en":"bath time","ko":"bath time"}],"a":1,"x":{"en":"In month since, /θ/ comes right before /s/. In both arms a vowel follows, and in bath time /t/ follows.","ko":"month since는 /θ/ 바로 뒤에 /s/가 옵니다. both arms는 모음, bath time은 /t/가 뒤에 옵니다."}},{"id":"course:interdental-deletion:1","p":"interdental-deletion","q":{"en":"What is the simplified pronunciation of bathes /beɪðz/?","ko":"bathes /beɪðz/의 단순화된 발음은?"},"c":[{"en":"[beɪz]","ko":"[beɪz]"},{"en":"[beɪð]","ko":"[beɪð]"},{"en":"[beɪs]","ko":"[beɪs]"}],"a":0,"x":{"en":"/ð/ is deleted before /z/, and /z/ stays voiced.","ko":"/z/ 앞에서 /ð/가 탈락하고 /z/는 유성음 그대로 남습니다."}},{"id":"course:interdental-deletion:2","p":"interdental-deletion","q":{"en":"Which pair can become homophones through this process?","ko":"이 현상 때문에 동음이의어가 될 수 있는 쌍은?"},"c":[{"en":"clothes – close (verb)","ko":"clothes – close (verb)"},{"en":"months – mouths","ko":"months – mouths"},{"en":"both – boat","ko":"both – boat"}],"a":0,"x":{"en":"clothes [kloz] and close (verb) /kloz/ become identical. months [mʌns] and mouths [maʊðz] still differ in the vowel.","ko":"clothes [kloz]와 동사 close /kloz/가 같아집니다. months [mʌns]와 mouths [maʊðz]는 모음이 달라서 구별됩니다."}},{"id":"course:nasal-assimilation:0","p":"nasal-assimilation","q":{"en":"How is ten pens pronounced with assimilation?","ko":"동화가 일어나면 ten pens는 어떻게 발음될까요?"},"c":[{"en":"[tɛŋ pɛnz]","ko":"[tɛŋ pɛnz]"},{"en":"[tɛm pɛnz]","ko":"[tɛm pɛnz]"},{"en":"[tɛɱ pɛnz]","ko":"[tɛɱ pɛnz]"}],"a":1,"x":{"en":"/p/ is bilabial, so /n/ becomes bilabial [m].","ko":"/p/가 양순음이므로 /n/이 양순 비음 [m]이 됩니다."}},{"id":"course:nasal-assimilation:1","p":"nasal-assimilation","q":{"en":"Which nasal appears in inferno /ɪnˈfɝno/ with assimilation?","ko":"inferno /ɪnˈfɝno/에서 동화가 일어나면 어떤 비음이 나올까요?"},"c":[{"en":"[m]","ko":"[m]"},{"en":"[ɱ]","ko":"[ɱ]"},{"en":"[ŋ]","ko":"[ŋ]"}],"a":1,"x":{"en":"/f/ is labiodental, so the nasal becomes labiodental [ɱ].","ko":"/f/가 순치음이므로 비음도 순치 비음 [ɱ]이 됩니다."}},{"id":"course:nasal-assimilation:2","p":"nasal-assimilation","q":{"en":"In terms of assimilation types, what kind is in case → [ɪŋ keɪs]?","ko":"in case → [ɪŋ keɪs]는 어떤 종류의 동화일까요?"},"c":[{"en":"Regressive and partial: only the place feature changes.","ko":"역행·부분 동화: 조음 위치 자질만 바뀐다."},{"en":"Progressive and complete: /n/ becomes /k/.","ko":"순행·완전 동화: /n/이 /k/가 된다."},{"en":"Not assimilation, because a word boundary intervenes.","ko":"단어 경계가 있어서 동화가 아니다."}],"a":0,"x":{"en":"The following /k/ affects the preceding /n/ (regressive). The nasal stays a nasal and copies only the place (partial).","ko":"뒤의 /k/가 앞의 /n/에 영향을 주므로 역행 동화입니다. 비음은 비음 그대로이고 조음 위치만 닮으므로 부분 동화입니다."}},{"id":"course:vowel-nasalization:0","p":"vowel-nasalization","q":{"en":"Which word has a nasalized vowel?","ko":"비음화된 모음이 있는 단어는?"},"c":[{"en":"night","ko":"night"},{"en":"map","ko":"map"},{"en":"ten","ko":"ten"},{"en":"mud","ko":"mud"}],"a":2,"x":{"en":"Only ten /tɛn/ has a nasal after the vowel. In night, map, and mud the nasal comes before the vowel.","ko":"모음 뒤에 비음이 오는 단어는 ten /tɛn/뿐입니다. night, map, mud는 비음이 모음 앞에 있습니다."}},{"id":"course:vowel-nasalization:1","p":"vowel-nasalization","q":{"en":"Which transcription of hand is correct for this rule?","ko":"이 규칙에 맞는 hand의 전사는?"},"c":[{"en":"[hænd]","ko":"[hænd]"},{"en":"[hæ̃nd]","ko":"[hæ̃nd]"},{"en":"[hænd̃]","ko":"[hænd̃]"}],"a":1,"x":{"en":"The vowel before /n/ is nasalized: [hæ̃nd]. The tilde goes on the vowel.","ko":"/n/ 앞의 모음이 비음화되므로 [hæ̃nd]입니다. 물결표는 모음 위에 씁니다."}},{"id":"course:vowel-nasalization:2","p":"vowel-nasalization","q":{"en":"Why is [ɛ̃] an allophone in English but a phoneme-like contrast in French?","ko":"[ɛ̃]이 영어에서는 이음인데 프랑스어에서는 음소 대립인 이유는?"},"c":[{"en":"English has no minimal pairs between oral and nasal vowels; French does.","ko":"영어에는 구강 모음과 비모음 사이의 최소대립쌍이 없지만 프랑스어에는 있기 때문이다."},{"en":"English speakers cannot lower the velum.","ko":"영어 화자는 연구개를 내릴 수 없기 때문이다."},{"en":"French has no nasal consonants.","ko":"프랑스어에는 비음 자음이 없기 때문이다."}],"a":0,"x":{"en":"Phonemic status depends on contrast. English nasal vowels are predictable from the environment; French beau–bon is a minimal pair.","ko":"음소인지는 대립 여부로 결정됩니다. 영어 비모음은 환경으로 예측되지만, 프랑스어 beau–bon은 최소대립쌍입니다."}},{"id":"course:pre-voiceless-shortening:0","p":"pre-voiceless-shortening","q":{"en":"In which pair is the vowel of the FIRST word shorter?","ko":"첫 번째 단어의 모음이 더 짧은 쌍은?"},"c":[{"en":"rise – rice","ko":"rise – rice"},{"en":"rice – rise","ko":"rice – rise"},{"en":"feed – feet","ko":"feed – feet"}],"a":1,"x":{"en":"rice ends in voiceless /s/, so its vowel is shorter than in rise (voiced /z/). In feed–feet, the first word has the longer vowel.","ko":"rice는 무성 /s/로 끝나서 rise(유성 /z/)보다 모음이 짧습니다. feed–feet은 첫 단어의 모음이 더 깁니다."}},{"id":"course:pre-voiceless-shortening:1","p":"pre-voiceless-shortening","q":{"en":"A learner says bead and beat both with an unreleased final [t̚]. What cue can still tell them apart?","ko":"학습자가 bead와 beat를 둘 다 받침처럼 [t̚]로 끝냈습니다. 그래도 둘을 구별해 주는 단서는?"},"c":[{"en":"The length of the vowel","ko":"모음의 길이"},{"en":"Aspiration of the /b/","ko":"/b/의 기식"},{"en":"Nothing; they become identical","ko":"없다. 완전히 같아진다"}],"a":0,"x":{"en":"Vowel length carries the voicing contrast: a longer vowel signals bead, a shorter one beat.","ko":"모음 길이가 유무성 대립을 대신 전달합니다. 모음이 길면 bead, 짧으면 beat로 들립니다."}},{"id":"course:pre-voiceless-shortening:2","p":"pre-voiceless-shortening","q":{"en":"Which feature-based rule states this process correctly?","ko":"이 현상을 바르게 나타낸 자질 규칙은?"},"c":[{"en":"[+syllabic] → [−long] / ___ [−sonorant, −voice]","ko":"[+syllabic] → [−long] / ___ [−sonorant, −voice]"},{"en":"[+syllabic] → [+short] / ___ [−voice]","ko":"[+syllabic] → [+short] / ___ [−voice]"},{"en":"[+syllabic] → [−long] / [−voice] ___","ko":"[+syllabic] → [−long] / [−voice] ___"}],"a":0,"x":{"en":"There is no [short] feature, and the trigger follows the vowel. [−sonorant, −voice] picks out the voiceless obstruents.","ko":"[short] 자질은 없고, 원인 소리는 모음 뒤에 옵니다. [−sonorant, −voice]가 무성 장애음을 가리킵니다."}},{"id":"course:open-syllable-lengthening:0","p":"open-syllable-lengthening","q":{"en":"Which pair shows open-syllable lengthening most clearly?","ko":"개음절 장음화가 가장 분명하게 드러나는 쌍은?"},"c":[{"en":"see – seat","ko":"see – seat"},{"en":"see – seed","ko":"see – seed"},{"en":"seed – seat","ko":"seed – seat"}],"a":0,"x":{"en":"see (open) vs seat (closed by voiceless /t/) gives a clear length difference. see vs seed is small and varies by speaker; in this site's own audio, seed was even longer. seed – seat compares two closed syllables, so it shows pre-voiceless shortening, not open-syllable lengthening.","ko":"see(개음절)와 seat(무성 /t/로 닫힘)은 길이 차이가 분명합니다. see와 seed는 차이가 작고 화자마다 다르며, 이 사이트 음성에서는 오히려 seed가 더 길었습니다. seed – seat은 둘 다 폐음절이라 개음절 장음화가 아니라 무성음 앞 단축을 보여 줍니다."}},{"id":"course:open-syllable-lengthening:1","p":"open-syllable-lengthening","q":{"en":"Is the first syllable of paper /ˈpeɪ.pɚ/ open or closed?","ko":"paper /ˈpeɪ.pɚ/의 첫 음절은 개음절일까요, 폐음절일까요?"},"c":[{"en":"Open: /p/ is the onset of the second syllable.","ko":"개음절: /p/는 둘째 음절의 두음이다."},{"en":"Closed: it ends in /p/.","ko":"폐음절: /p/로 끝난다."}],"a":0,"x":{"en":"By the Maximal Onset Principle, the middle /p/ starts the second syllable, so the first syllable /peɪ/ is open.","ko":"최대 두음 원리에 따라 가운데 /p/는 둘째 음절의 두음이 되므로, 첫 음절 /peɪ/는 개음절입니다."}},{"id":"course:open-syllable-lengthening:2","p":"open-syllable-lengthening","q":{"en":"Why are vowels longer in open syllables?","ko":"개음절에서 모음이 더 긴 이유는?"},"c":[{"en":"Without a coda, the vowel fills more of the syllable's duration.","ko":"말음이 없어서 모음이 음절 길이를 더 많이 차지하기 때문이다."},{"en":"Open syllables are always stressed.","ko":"개음절은 항상 강세를 받기 때문이다."},{"en":"Open syllables contain only tense vowels.","ko":"개음절에는 긴장 모음만 오기 때문이다."}],"a":0,"x":{"en":"That is the explanation given for this process. Stress is a separate factor.","ko":"이 현상에 대해 제시되는 설명입니다. 강세는 별개의 요인입니다."}},{"id":"course:pre-sonorant-lengthening:0","p":"pre-sonorant-lengthening","q":{"en":"Which final consonant would trigger pre-sonorant lengthening?","ko":"공명음 앞 장음화를 일으키는 끝 자음은?"},"c":[{"en":"/z/","ko":"/z/"},{"en":"/v/","ko":"/v/"},{"en":"/m/","ko":"/m/"}],"a":2,"x":{"en":"/m/ is a sonorant (nasal). /z/ and /v/ are obstruents (fricatives).","ko":"/m/은 공명음(비음)입니다. /z/와 /v/는 장애음(마찰음)입니다."}},{"id":"course:pre-sonorant-lengthening:1","p":"pre-sonorant-lengthening","q":{"en":"By the rules on this site, which word has the longest /o/?","ko":"이 사이트의 규칙에 따르면 /o/가 가장 긴 단어는?"},"c":[{"en":"goal","ko":"goal"},{"en":"goad","ko":"goad"},{"en":"goat","ko":"goat"}],"a":0,"x":{"en":"goal: before sonorant /l/. goad: before an obstruent. goat: before a voiceless obstruent, so the shortest.","ko":"goal은 공명음 /l/ 앞, goad는 장애음 앞, goat은 무성 장애음 앞이라 가장 짧습니다."}},{"id":"course:pre-sonorant-lengthening:2","p":"pre-sonorant-lengthening","q":{"en":"Which explanation fits the rule?","ko":"규칙에 맞는 이유는?"},"c":[{"en":"Sonorants have continuous voiced airflow, so the vowel transitions gradually.","ko":"공명음은 유성 기류가 계속 흘러서 모음이 천천히 이어지기 때문이다."},{"en":"Sonorants are always stressed.","ko":"공명음은 항상 강세를 받기 때문이다."},{"en":"Obstruents are vowels.","ko":"장애음은 모음이기 때문이다."}],"a":0,"x":{"en":"Obstruents block the airflow abruptly and cut the vowel short.","ko":"장애음은 기류를 갑자기 막아서 모음을 짧게 끊습니다."}},{"id":"course:unstressed-shortening:0","p":"unstressed-shortening","q":{"en":"In banana /bəˈnænə/, which vowel is longest?","ko":"banana /bəˈnænə/에서 가장 긴 모음은?"},"c":[{"en":"The first","ko":"첫 번째"},{"en":"The second (stressed)","ko":"두 번째(강세)"},{"en":"The third","ko":"세 번째"}],"a":1,"x":{"en":"Only the second syllable is stressed, so its vowel is the longest.","ko":"둘째 음절에만 강세가 있으므로 그 모음이 가장 깁니다."}},{"id":"course:unstressed-shortening:1","p":"unstressed-shortening","q":{"en":"How does shortening differ from vowel reduction?","ko":"모음 단축과 모음 약화의 차이는?"},"c":[{"en":"Shortening changes duration only; reduction also changes quality to [ə].","ko":"단축은 길이만 바뀌고, 약화는 음가까지 [ə]로 바뀐다."},{"en":"They are the same process.","ko":"같은 현상이다."},{"en":"Reduction only happens in stressed syllables.","ko":"약화는 강세 음절에서만 일어난다."}],"a":0,"x":{"en":"In appreciate the unstressed /i/ is shorter but still [i]; in photography the first vowel becomes [ə].","ko":"appreciate의 비강세 /i/는 짧아져도 여전히 [i]이지만, photography의 첫 모음은 [ə]로 바뀝니다."}},{"id":"course:unstressed-shortening:2","p":"unstressed-shortening","q":{"en":"Why does English shorten unstressed vowels?","ko":"영어가 비강세 모음을 짧게 하는 이유는?"},"c":[{"en":"English is stress-timed: unstressed syllables are compressed between stressed ones.","ko":"강세 박자 언어라서 비강세 음절이 강세 음절 사이에 압축되기 때문이다."},{"en":"Unstressed vowels are always voiceless.","ko":"비강세 모음은 항상 무성이기 때문이다."},{"en":"Spelling marks unstressed vowels.","ko":"철자가 비강세 모음을 표시하기 때문이다."}],"a":0,"x":{"en":"That is the explanation given for this process.","ko":"이 현상에 대해 제시되는 설명입니다."}},{"id":"course:r-coloring:0","p":"r-coloring","q":{"en":"Which word has stressed [ɝ]?","ko":"강세 [ɝ]가 있는 단어는?"},"c":[{"en":"letter","ko":"letter"},{"en":"learn","ko":"learn"},{"en":"lark","ko":"lark"}],"a":1,"x":{"en":"learn [lɝn] has stressed [ɝ]. letter ends in unstressed [ɚ], and lark has [ɑɹ].","ko":"learn [lɝn]에 강세 [ɝ]가 있습니다. letter는 비강세 [ɚ]로 끝나고, lark는 [ɑɹ]입니다."}},{"id":"course:r-coloring:1","p":"r-coloring","q":{"en":"Which symbol represents the unstressed vowel at the end of father?","ko":"father 끝의 비강세 모음을 나타내는 기호는?"},"c":[{"en":"[ɝ]","ko":"[ɝ]"},{"en":"[ɚ]","ko":"[ɚ]"},{"en":"[ə]","ko":"[ə]"}],"a":1,"x":{"en":"[ɚ] is the unstressed r-colored schwa; [ɝ] is its stressed counterpart.","ko":"[ɚ]는 비강세 r 음색 슈와이고, [ɝ]는 그 강세 짝입니다."}},{"id":"course:r-coloring:2","p":"r-coloring","q":{"en":"How is car pronounced in British English?","ko":"영국 영어에서 car는 어떻게 발음될까요?"},"c":[{"en":"[kɑː]","ko":"[kɑː]"},{"en":"[kɑ˞ɹ]","ko":"[kɑ˞ɹ]"},{"en":"[kɚ]","ko":"[kɚ]"}],"a":0,"x":{"en":"British English has no r-coloring here: just a long vowel.","ko":"영국 영어에는 여기서 r 음색이 없고 긴 모음만 있습니다."}},{"id":"course:l-coloring:0","p":"l-coloring","q":{"en":"In which word is the vowel centralized by a following dark /l/?","ko":"뒤의 어두운 /l/ 때문에 모음이 중설화되는 단어는?"},"c":[{"en":"lick","ko":"lick"},{"en":"milk","ko":"milk"},{"en":"Mick","ko":"Mick"}],"a":1,"x":{"en":"In milk, /l/ follows the vowel, so it is dark and centralizes the /ɪ/. In lick, /l/ is before the vowel (clear l). Mick has no /l/.","ko":"milk는 /l/이 모음 뒤에 있어서 어두운 l이 되고 /ɪ/를 중설화합니다. lick의 /l/은 모음 앞(밝은 l)이고, Mick에는 /l/이 없습니다."}},{"id":"course:l-coloring:1","p":"l-coloring","q":{"en":"Why is the /l/ in leaf not dark?","ko":"leaf의 /l/이 어두운 l이 아닌 이유는?"},"c":[{"en":"It is before the vowel (prevocalic), not after it.","ko":"모음 뒤가 아니라 모음 앞에 있기 때문이다."},{"en":"leaf has a back vowel.","ko":"leaf에는 후설 모음이 있기 때문이다."},{"en":"/l/ is never dark in American English.","ko":"미국 영어의 /l/은 어두워지지 않기 때문이다."}],"a":0,"x":{"en":"Dark [ɫ] is postvocalic. A prevocalic /l/ is clear [l].","ko":"어두운 [ɫ]는 모음 뒤에서 나타나고, 모음 앞의 /l/은 밝은 [l]입니다."}},{"id":"course:l-coloring:2","p":"l-coloring","q":{"en":"For which vowel is the l-coloring effect described as less noticeable?","ko":"l 음색화 효과가 덜 두드러진다고 한 모음은?"},"c":[{"en":"/u/ in food – fool","ko":"/u/ in food – fool"},{"en":"/i/ in meat – meal","ko":"/i/ in meat – meal"},{"en":"/æ/ in tack – talc","ko":"/æ/ in tack – talc"}],"a":0,"x":{"en":"Back vowels like /u/ are already back, so dark /l/ adds only a little raising and backing.","ko":"/u/ 같은 후설 모음은 이미 뒤쪽이라서, 어두운 /l/이 혀를 조금 더 올리고 뒤로 보낼 뿐입니다."}},{"id":"course:vowel-reduction:0","p":"vowel-reduction","q":{"en":"In telegraph → telegraphy, which vowel reduces to [ə]?","ko":"telegraph → telegraphy에서 [ə]로 약화되는 모음은?"},"c":[{"en":"The first vowel /ɛ/","ko":"첫 모음 /ɛ/"},{"en":"The second vowel","ko":"둘째 모음"},{"en":"None","ko":"없음"}],"a":0,"x":{"en":"Stress moves from TEL- to -LEG-, so the first /ɛ/ becomes [ə]: [təˈlɛɡɹəfi].","ko":"강세가 TEL-에서 -LEG-로 옮겨 가서 첫 /ɛ/가 [ə]가 됩니다: [təˈlɛɡɹəfi]."}},{"id":"course:vowel-reduction:1","p":"vowel-reduction","q":{"en":"Compared with economy /ɪˈkɑnəmi/, what is the vowel of the second syllable of economic?","ko":"economy /ɪˈkɑnəmi/와 비교할 때 economic의 둘째 음절 모음은?"},"c":[{"en":"[ə]","ko":"[ə]"},{"en":"[ɑ]","ko":"[ɑ]"},{"en":"[o]","ko":"[o]"}],"a":0,"x":{"en":"In economy the second syllable -con- is stressed [ɑ]; in economic it loses stress and reduces to [ə] (full vowels reduce wherever they lose stress).","ko":"economy에서는 둘째 음절 -con-이 강세를 받아 [ɑ]이지만, economic에서는 강세를 잃어 [ə]가 됩니다(강세를 잃는 자리에서 완전 모음이 약화됨)."}},{"id":"course:vowel-reduction:2","p":"vowel-reduction","q":{"en":"Which statement is safest?","ko":"가장 정확한 설명은?"},"c":[{"en":"Schwa occurs only in unstressed syllables.","ko":"슈와는 비강세 음절에만 나타난다."},{"en":"Every unstressed vowel is schwa.","ko":"모든 비강세 모음은 슈와다."},{"en":"Schwa can carry primary stress.","ko":"슈와는 제1강세를 받을 수 있다."}],"a":0,"x":{"en":"Schwa is limited to unstressed syllables, but unstressed vowels are not always schwa (city [ˈsɪɾi]).","ko":"슈와는 비강세 음절에만 나타나지만, 비강세 모음이 항상 슈와인 것은 아닙니다(city [ˈsɪɾi])."}},{"id":"course:plural-endings:0","p":"plural-endings","q":{"en":"How is the plural ending pronounced in judges?","ko":"judges의 복수 어미는 어떻게 발음될까요?"},"c":[{"en":"[s]","ko":"[s]"},{"en":"[z]","ko":"[z]"},{"en":"[əz]","ko":"[əz]"}],"a":2,"x":{"en":"/dʒ/ is a sibilant, so [əz]. The sibilant check comes before the voicing check.","ko":"/dʒ/는 치찰음이므로 [əz]입니다. 치찰음 확인이 유성음 확인보다 먼저입니다."}},{"id":"course:plural-endings:1","p":"plural-endings","q":{"en":"How is the plural ending pronounced in laughs?","ko":"laughs의 복수 어미는 어떻게 발음될까요?"},"c":[{"en":"[s]","ko":"[s]"},{"en":"[z]","ko":"[z]"},{"en":"[əz]","ko":"[əz]"}],"a":0,"x":{"en":"The spelling gh is /f/: voiceless and not a sibilant, so [s]. Always check the sound, not the letter.","ko":"철자 gh는 /f/ 소리입니다. 무성음이고 치찰음이 아니므로 [s]입니다. 글자가 아니라 소리를 확인하세요."}},{"id":"course:plural-endings:2","p":"plural-endings","q":{"en":"If you checked voicing BEFORE sibilance, what wrong form would you predict for buses?","ko":"치찰음보다 유성음 여부를 먼저 확인하면 buses를 어떻게 잘못 예측하게 될까요?"},"c":[{"en":"*[bʌss]","ko":"*[bʌss]"},{"en":"*[bʌsz]","ko":"*[bʌsz]"},{"en":"*[bʌsəs]","ko":"*[bʌsəs]"}],"a":0,"x":{"en":"/s/ is voiceless, so a voicing-first check would give [s] → *[bʌss]. That is why the sibilant question must come first.","ko":"/s/는 무성음이라 유성음부터 확인하면 [s]를 붙여 *[bʌss]가 됩니다. 그래서 치찰음 질문이 먼저 와야 합니다."}},{"id":"course:weak-forms:0","p":"weak-forms","q":{"en":"A: “We can serve strawberries or grapes.” B: “I think we should serve strawberries AND grapes.” How is and pronounced in B?","ko":"A: “딸기나 포도를 낼 수 있어.” B: “딸기와 포도를 둘 다 내야 할 것 같아.(strawberries AND grapes)” B의 and는?"},"c":[{"en":"[ænd]","ko":"[ænd]"},{"en":"[ən]","ko":"[ən]"},{"en":"[n̩]","ko":"[n̩]"}],"a":0,"x":{"en":"and is the focus of the contrast (both, not either), so it takes the strong form.","ko":"and가 대조의 초점(둘 중 하나가 아니라 둘 다)이므로 강형이 됩니다."}},{"id":"course:weak-forms:1","p":"weak-forms","q":{"en":"In “You said that she ate,” how is that pronounced?","ko":"“You said that she ate.”에서 that의 발음은?"},"c":[{"en":"[ðæt]","ko":"[ðæt]"},{"en":"[ðət]","ko":"[ðət]"}],"a":1,"x":{"en":"Here that introduces a clause, so it reduces to [ðət]. The demonstrative that (that boy) is always [ðæt].","ko":"여기서 that은 절을 이끄므로 [ðət]로 약화됩니다. 지시사 that(that boy)은 항상 [ðæt]입니다."}},{"id":"course:weak-forms:2","p":"weak-forms","q":{"en":"Why is can pronounced [kæn] in “Yes you can.”?","ko":"“Yes you can.”에서 can이 [kæn]으로 발음되는 이유는?"},"c":[{"en":"It is the focus of the assertion and ends the sentence.","ko":"주장의 초점이면서 문장 끝에 오기 때문이다."},{"en":"It follows a pronoun.","ko":"대명사 뒤에 오기 때문이다."},{"en":"can never reduces.","ko":"can은 절대 약화되지 않기 때문이다."}],"a":0,"x":{"en":"B contradicts A (“I can't finish…”), so can carries focus and takes the strong form.","ko":"B가 A(“못 끝낼 것 같아”)의 말을 반박하므로 can이 초점이 되어 강형이 됩니다."}},{"id":"apply:aspiration:pay","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>pay\u003c/i> /peɪ/?","ko":"\u003ci>pay\u003c/i> /peɪ/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/p/ begins the stressed syllable. Surface form: [ˈpʰeɪ].","ko":"/p/가 강세 음절의 맨 앞에 있습니다. 실제 발음: [ˈpʰeɪ]."}},{"id":"apply:aspiration:apart","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>apart\u003c/i> /əˈpɑɹt/?","ko":"\u003ci>apart\u003c/i> /əˈpɑɹt/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The second syllable is stressed and begins with /p/. Surface form: [əˈpʰɑɹt].","ko":"강세가 있는 둘째 음절이 /p/로 시작합니다. 실제 발음: [əˈpʰɑɹt]."}},{"id":"apply:aspiration:attack","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>attack\u003c/i> /əˈtæk/?","ko":"\u003ci>attack\u003c/i> /əˈtæk/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The second syllable is stressed and begins with /t/. Surface form: [əˈtʰæk].","ko":"강세가 있는 둘째 음절이 /t/로 시작합니다. 실제 발음: [əˈtʰæk]."}},{"id":"apply:aspiration:occur","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>occur\u003c/i> /əˈkɝ/?","ko":"\u003ci>occur\u003c/i> /əˈkɝ/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The stressed syllable begins with /k/. Surface form: [əˈkʰɝ].","ko":"강세 음절이 /k/로 시작합니다. 실제 발음: [əˈkʰɝ]."}},{"id":"apply:aspiration:up","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>up\u003c/i> /ʌp/?","ko":"\u003ci>up\u003c/i> /ʌp/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Word-final /p/ is not at the beginning of a syllable. Surface form: [ʌp].","ko":"단어 끝의 /p/는 음절의 맨 앞이 아닙니다. 실제 발음: [ʌp]."}},{"id":"apply:aspiration:spin","p":"aspiration","q":{"en":"Does aspiration happen in \u003ci>spin\u003c/i> /spɪn/?","ko":"\u003ci>spin\u003c/i> /spɪn/에서 기식음화 (Aspiration) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/s/ comes first in the syllable, so /p/ is not syllable-initial. Surface form: [spɪn].","ko":"음절 맨 앞에 /s/가 있어서 /p/는 첫 자리가 아닙니다. 실제 발음: [spɪn]."}},{"id":"apply:flapping:letter","p":"flapping","q":{"en":"Does flapping happen in \u003ci>letter\u003c/i> /ˈlɛtɚ/?","ko":"\u003ci>letter\u003c/i> /ˈlɛtɚ/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"A typical example: /t/ between a stressed and an unstressed vowel. Surface form: [ˈlɛɾɚ].","ko":"대표 예시: 강세 모음과 약모음 사이의 /t/. 실제 발음: [ˈlɛɾɚ]."}},{"id":"apply:flapping:attic","p":"flapping","q":{"en":"Does flapping happen in \u003ci>attic\u003c/i> /ˈætɪk/?","ko":"\u003ci>attic\u003c/i> /ˈætɪk/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ is between vowels and the next syllable is unstressed. Surface form: [ˈæɾɪk].","ko":"/t/가 모음 사이에 있고 뒤 음절에 강세가 없습니다. 실제 발음: [ˈæɾɪk]."}},{"id":"apply:flapping:ladder","p":"flapping","q":{"en":"Does flapping happen in \u003ci>ladder\u003c/i> /ˈlædɚ/?","ko":"\u003ci>ladder\u003c/i> /ˈlædɚ/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/d/ flaps in the same environment. Surface form: [ˈlæɾɚ].","ko":"/d/도 같은 환경에서 설탄음이 됩니다. 실제 발음: [ˈlæɾɚ]."}},{"id":"apply:flapping:put it","p":"flapping","q":{"en":"Does flapping happen in \u003ci>put it\u003c/i> /pʊt ɪt/?","ko":"\u003ci>put it\u003c/i> /pʊt ɪt/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Across a word boundary. Surface form: [ˈpʊɾɪt].","ko":"단어 경계를 넘어서 일어납니다. 실제 발음: [ˈpʊɾɪt]."}},{"id":"apply:flapping:water","p":"flapping","q":{"en":"Does flapping happen in \u003ci>water\u003c/i> /ˈwɔtɚ/?","ko":"\u003ci>water\u003c/i> /ˈwɔtɚ/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ between a stressed vowel and an unstressed r-colored vowel. Surface form: [ˈwɔɾɚ].","ko":"강세 모음과 강세 없는 r 음색 모음 사이의 /t/. 실제 발음: [ˈwɔɾɚ]."}},{"id":"apply:flapping:better","p":"flapping","q":{"en":"Does flapping happen in \u003ci>better\u003c/i> /ˈbɛtɚ/?","ko":"\u003ci>better\u003c/i> /ˈbɛtɚ/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The same environment as letter. Surface form: [ˈbɛɾɚ].","ko":"letter와 같은 환경입니다. 실제 발음: [ˈbɛɾɚ]."}},{"id":"apply:flapping:city","p":"flapping","q":{"en":"Does flapping happen in \u003ci>city\u003c/i> /ˈsɪti/?","ko":"\u003ci>city\u003c/i> /ˈsɪti/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ before the unstressed vowel [i]. Surface form: [ˈsɪɾi].","ko":"강세 없는 모음 [i] 앞의 /t/. 실제 발음: [ˈsɪɾi]."}},{"id":"apply:flapping:party","p":"flapping","q":{"en":"Does flapping happen in \u003ci>party\u003c/i> /ˈpɑɹti/?","ko":"\u003ci>party\u003c/i> /ˈpɑɹti/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ flaps after r too, before an unstressed vowel. Surface form: [ˈpɑɹɾi].","ko":"r 뒤에서도 강세 없는 모음 앞이면 /t/가 설탄음이 됩니다. 실제 발음: [ˈpɑɹɾi]."}},{"id":"apply:flapping:getting","p":"flapping","q":{"en":"Does flapping happen in \u003ci>getting\u003c/i> /ˈɡɛtɪŋ/?","ko":"\u003ci>getting\u003c/i> /ˈɡɛtɪŋ/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"A word ending (-ing) creates the same environment. Surface form: [ˈɡɛɾɪŋ].","ko":"-ing 같은 어미가 붙어도 같은 환경이 생깁니다. 실제 발음: [ˈɡɛɾɪŋ]."}},{"id":"apply:flapping:atom","p":"flapping","q":{"en":"Does flapping happen in \u003ci>atom\u003c/i> /ˈætəm/?","ko":"\u003ci>atom\u003c/i> /ˈætəm/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Compare with atomic below. Surface form: [ˈæɾəm].","ko":"아래 atomic과 비교해 보세요. 실제 발음: [ˈæɾəm]."}},{"id":"apply:flapping:atomic","p":"flapping","q":{"en":"Does flapping happen in \u003ci>atomic\u003c/i> /əˈtɑmɪk/?","ko":"\u003ci>atomic\u003c/i> /əˈtɑmɪk/에서 설탄음화 (Flapping) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/t/ begins a stressed syllable, so it is aspirated instead. Surface form: [əˈtʰɑmɪk].","ko":"/t/가 강세 음절의 맨 앞이라 설탄음 대신 기식음이 됩니다. 실제 발음: [əˈtʰɑmɪk]."}},{"id":"apply:affrication:train","p":"affrication","q":{"en":"Does affrication happen in \u003ci>train\u003c/i> /tɹeɪn/?","ko":"\u003ci>train\u003c/i> /tɹeɪn/에서 파찰음화 (Affrication) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ + /ɹ/ in the onset. Surface form: [t̠ɹeɪn].","ko":"두음에서 /t/ + /ɹ/. 실제 발음: [t̠ɹeɪn]."}},{"id":"apply:affrication:drain","p":"affrication","q":{"en":"Does affrication happen in \u003ci>drain\u003c/i> /dɹeɪn/?","ko":"\u003ci>drain\u003c/i> /dɹeɪn/에서 파찰음화 (Affrication) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The voiced counterpart. Surface form: [d̠ɹeɪn].","ko":"유성음 짝입니다. 실제 발음: [d̠ɹeɪn]."}},{"id":"apply:affrication:tree","p":"affrication","q":{"en":"Does affrication happen in \u003ci>tree\u003c/i> /tɹi/?","ko":"\u003ci>tree\u003c/i> /tɹi/에서 파찰음화 (Affrication) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Same environment. Surface form: [t̠ɹi].","ko":"같은 환경입니다. 실제 발음: [t̠ɹi]."}},{"id":"apply:affrication:twin","p":"affrication","q":{"en":"Does affrication happen in \u003ci>twin\u003c/i> /twɪn/?","ko":"\u003ci>twin\u003c/i> /twɪn/에서 파찰음화 (Affrication) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"No /ɹ/ follows, so there is no affrication (just aspiration). Surface form: [tʰwɪn].","ko":"뒤에 /ɹ/가 없어서 파찰음화가 일어나지 않습니다(기식음만 있음). 실제 발음: [tʰwɪn]."}},{"id":"apply:palatalization:at you","p":"palatalization","q":{"en":"Does palatalization happen in \u003ci>at you\u003c/i> /æt ju/?","ko":"\u003ci>at you\u003c/i> /æt ju/에서 구개음화 (Palatalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ + /j/ → [tʃ]. Surface form: [ˈætʃu].","ko":"/t/ + /j/ → [tʃ]. 실제 발음: [ˈætʃu]."}},{"id":"apply:palatalization:get you","p":"palatalization","q":{"en":"Does palatalization happen in \u003ci>get you\u003c/i> /ɡɛt ju/?","ko":"\u003ci>get you\u003c/i> /ɡɛt ju/에서 구개음화 (Palatalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/t/ + /j/ → [tʃ]. Surface form: [ˈɡɛtʃu].","ko":"/t/ + /j/ → [tʃ]. 실제 발음: [ˈɡɛtʃu]."}},{"id":"apply:palatalization:did you","p":"palatalization","q":{"en":"Does palatalization happen in \u003ci>did you\u003c/i> /dɪd ju/?","ko":"\u003ci>did you\u003c/i> /dɪd ju/에서 구개음화 (Palatalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/d/ + /j/ → [dʒ]. Surface form: [ˈdɪdʒu].","ko":"/d/ + /j/ → [dʒ]. 실제 발음: [ˈdɪdʒu]."}},{"id":"apply:palatalization:would you","p":"palatalization","q":{"en":"Does palatalization happen in \u003ci>would you\u003c/i> /wʊd ju/?","ko":"\u003ci>would you\u003c/i> /wʊd ju/에서 구개음화 (Palatalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/d/ + /j/ → [dʒ]. Surface form: [ˈwʊdʒu].","ko":"/d/ + /j/ → [dʒ]. 실제 발음: [ˈwʊdʒu]."}},{"id":"apply:glottal-replacement:Batman","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>Batman\u003c/i> /ˈbætmæn/?","ko":"\u003ci>Batman\u003c/i> /ˈbætmæn/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Syllable-final /t/ before /m/. Surface form: [ˈbæʔmæn].","ko":"/m/ 앞, 음절 끝의 /t/. 실제 발음: [ˈbæʔmæn]."}},{"id":"apply:glottal-replacement:Hitler","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>Hitler\u003c/i> /ˈhɪtlɚ/?","ko":"\u003ci>Hitler\u003c/i> /ˈhɪtlɚ/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Syllable-final /t/ before /l/. Surface form: [ˈhɪʔlɚ].","ko":"/l/ 앞, 음절 끝의 /t/. 실제 발음: [ˈhɪʔlɚ]."}},{"id":"apply:glottal-replacement:he hit me","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>he hit me\u003c/i> /hi hɪt mi/?","ko":"\u003ci>he hit me\u003c/i> /hi hɪt mi/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Across a word boundary, before /m/. Surface form: [hi ˈhɪʔ mi].","ko":"단어 경계를 넘어 /m/ 앞. 실제 발음: [hi ˈhɪʔ mi]."}},{"id":"apply:glottal-replacement:eat well","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>eat well\u003c/i> /it wɛl/?","ko":"\u003ci>eat well\u003c/i> /it wɛl/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before /w/. Surface form: [iʔ ˈwɛl].","ko":"/w/ 앞. 실제 발음: [iʔ ˈwɛl]."}},{"id":"apply:glottal-replacement:button","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>button\u003c/i> /ˈbʌtn̩/?","ko":"\u003ci>button\u003c/i> /ˈbʌtn̩/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before a syllabic nasal. Surface form: [ˈbʌʔn̩].","ko":"성절 비음 앞. 실제 발음: [ˈbʌʔn̩]."}},{"id":"apply:glottal-replacement:attraction","p":"glottal-replacement","q":{"en":"Does glottal stop replacement happen in \u003ci>attraction\u003c/i> /əˈtɹækʃən/?","ko":"\u003ci>attraction\u003c/i> /əˈtɹækʃən/에서 성문 폐쇄음 대체 (Glottal replacement) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/t/ is in the onset, so *[əˈʔɹækʃən] is wrong. Surface form: [ə.t̠ɹæk.ʃən].","ko":"/t/가 두음 자리라서 *[əˈʔɹækʃən]은 틀린 발음입니다. 실제 발음: [ə.t̠ɹæk.ʃən]."}},{"id":"apply:nt-simplification:winter","p":"nt-simplification","q":{"en":"Does /nt/ simplification happen in \u003ci>winter\u003c/i> /ˈwɪntɚ/?","ko":"\u003ci>winter\u003c/i> /ˈwɪntɚ/에서 /nt/ 단순화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Sounds like winner. Surface form: [ˈwɪnɚ].","ko":"winner와 똑같이 들립니다. 실제 발음: [ˈwɪnɚ]."}},{"id":"apply:nt-simplification:planter","p":"nt-simplification","q":{"en":"Does /nt/ simplification happen in \u003ci>planter\u003c/i> /ˈplæntɚ/?","ko":"\u003ci>planter\u003c/i> /ˈplæntɚ/에서 /nt/ 단순화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Sounds like planner. Surface form: [ˈplænɚ].","ko":"planner와 똑같이 들립니다. 실제 발음: [ˈplænɚ]."}},{"id":"apply:nt-simplification:twenty","p":"nt-simplification","q":{"en":"Does /nt/ simplification happen in \u003ci>twenty\u003c/i> /ˈtwɛnti/?","ko":"\u003ci>twenty\u003c/i> /ˈtwɛnti/에서 /nt/ 단순화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"The second /t/ is lost; the first is aspirated. Surface form: [ˈtʰwɛni].","ko":"둘째 /t/가 탈락하고, 첫 /t/는 기식음입니다. 실제 발음: [ˈtʰwɛni]."}},{"id":"apply:nt-simplification:contain","p":"nt-simplification","q":{"en":"Does /nt/ simplification happen in \u003ci>contain\u003c/i> /kənˈteɪn/?","ko":"\u003ci>contain\u003c/i> /kənˈteɪn/에서 /nt/ 단순화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/t/ begins the stressed syllable, so it stays. Surface form: [kənˈtʰeɪn].","ko":"/t/가 강세 음절을 시작하므로 유지됩니다. 실제 발음: [kənˈtʰeɪn]."}},{"id":"apply:interdental-deletion:months","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>months\u003c/i> /mʌnθs/?","ko":"\u003ci>months\u003c/i> /mʌnθs/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/θ/ is lost before /s/. Surface form: [mʌns].","ko":"/s/ 앞에서 /θ/ 탈락. 실제 발음: [mʌns]."}},{"id":"apply:interdental-deletion:lengths","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>lengths\u003c/i> /lɛŋθs/?","ko":"\u003ci>lengths\u003c/i> /lɛŋθs/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/θ/ is lost before /s/. Surface form: [lɛŋs].","ko":"/s/ 앞에서 /θ/ 탈락. 실제 발음: [lɛŋs]."}},{"id":"apply:interdental-deletion:clothes","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>clothes\u003c/i> /kloðz/?","ko":"\u003ci>clothes\u003c/i> /kloðz/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/ð/ is lost before /z/. Surface form: [kloz].","ko":"/z/ 앞에서 /ð/ 탈락. 실제 발음: [kloz]."}},{"id":"apply:interdental-deletion:both sides","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>both sides\u003c/i> /boθ saɪdz/?","ko":"\u003ci>both sides\u003c/i> /boθ saɪdz/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Across a word boundary. Surface form: [bo saɪdz].","ko":"단어 경계를 넘어서. 실제 발음: [bo saɪdz]."}},{"id":"apply:interdental-deletion:fifth student","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>fifth student\u003c/i> /fɪfθ ˈstudənt/?","ko":"\u003ci>fifth student\u003c/i> /fɪfθ ˈstudənt/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"/θ/ is lost before /s/. Surface form: [ˈfɪf ˈstudənt].","ko":"/s/ 앞에서 /θ/ 탈락. 실제 발음: [ˈfɪf ˈstudənt]."}},{"id":"apply:interdental-deletion:healthy","p":"interdental-deletion","q":{"en":"Does elision of interdentals happen in \u003ci>healthy\u003c/i> /ˈhɛlθi/?","ko":"\u003ci>healthy\u003c/i> /ˈhɛlθi/에서 치간음 탈락 (Elision) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/θ/ is before a vowel, so it stays. Surface form: [ˈhɛlθi].","ko":"/θ/ 뒤가 모음이라 유지됩니다. 실제 발음: [ˈhɛlθi]."}},{"id":"apply:nasal-assimilation:input","p":"nasal-assimilation","q":{"en":"Does place assimilation of nasals happen in \u003ci>input\u003c/i> /ˈɪnpʊt/?","ko":"\u003ci>input\u003c/i> /ˈɪnpʊt/에서 비음의 조음 위치 동화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before bilabial /p/ → [m]. Surface form: [ˈɪmpʊt].","ko":"양순음 /p/ 앞 → [m]. 실제 발음: [ˈɪmpʊt]."}},{"id":"apply:nasal-assimilation:in fact","p":"nasal-assimilation","q":{"en":"Does place assimilation of nasals happen in \u003ci>in fact\u003c/i> /ɪn fækt/?","ko":"\u003ci>in fact\u003c/i> /ɪn fækt/에서 비음의 조음 위치 동화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before labiodental /f/ → [ɱ]. Surface form: [ɪɱ ˈfækt].","ko":"순치음 /f/ 앞 → [ɱ]. 실제 발음: [ɪɱ ˈfækt]."}},{"id":"apply:nasal-assimilation:ten cars","p":"nasal-assimilation","q":{"en":"Does place assimilation of nasals happen in \u003ci>ten cars\u003c/i> /tɛn kɑɹz/?","ko":"\u003ci>ten cars\u003c/i> /tɛn kɑɹz/에서 비음의 조음 위치 동화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before velar /k/ → [ŋ]. Surface form: [tɛŋ ˈkɑɹz].","ko":"연구개음 /k/ 앞 → [ŋ]. 실제 발음: [tɛŋ ˈkɑɹz]."}},{"id":"apply:nasal-assimilation:in time","p":"nasal-assimilation","q":{"en":"Does place assimilation of nasals happen in \u003ci>in time\u003c/i> /ɪn taɪm/?","ko":"\u003ci>in time\u003c/i> /ɪn taɪm/에서 비음의 조음 위치 동화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/t/ is already alveolar, so /n/ does not change. Surface form: [ɪn ˈtʰaɪm].","ko":"/t/도 치조음이라 /n/이 바뀌지 않습니다. 실제 발음: [ɪn ˈtʰaɪm]."}},{"id":"apply:vowel-nasalization:pen","p":"vowel-nasalization","q":{"en":"Does vowel nasalization happen in \u003ci>pen\u003c/i> /pɛn/?","ko":"\u003ci>pen\u003c/i> /pɛn/에서 모음 비음화 (Vowel nasalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before /n/. Surface form: [pɛ̃n].","ko":"/n/ 앞. 실제 발음: [pɛ̃n]."}},{"id":"apply:vowel-nasalization:bean","p":"vowel-nasalization","q":{"en":"Does vowel nasalization happen in \u003ci>bean\u003c/i> /bin/?","ko":"\u003ci>bean\u003c/i> /bin/에서 모음 비음화 (Vowel nasalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before /n/. Surface form: [bĩn].","ko":"/n/ 앞. 실제 발음: [bĩn]."}},{"id":"apply:vowel-nasalization:hang","p":"vowel-nasalization","q":{"en":"Does vowel nasalization happen in \u003ci>hang\u003c/i> /hæŋ/?","ko":"\u003ci>hang\u003c/i> /hæŋ/에서 모음 비음화 (Vowel nasalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before /ŋ/. Surface form: [hæ̃ŋ].","ko":"/ŋ/ 앞. 실제 발음: [hæ̃ŋ]."}},{"id":"apply:vowel-nasalization:time","p":"vowel-nasalization","q":{"en":"Does vowel nasalization happen in \u003ci>time\u003c/i> /taɪm/?","ko":"\u003ci>time\u003c/i> /taɪm/에서 모음 비음화 (Vowel nasalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Diphthongs are nasalized too. Surface form: [taɪ̃m].","ko":"이중모음도 비음화됩니다. 실제 발음: [taɪ̃m]."}},{"id":"apply:vowel-nasalization:map","p":"vowel-nasalization","q":{"en":"Does vowel nasalization happen in \u003ci>map\u003c/i> /mæp/?","ko":"\u003ci>map\u003c/i> /mæp/에서 모음 비음화 (Vowel nasalization) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"This rule looks only at a nasal after the vowel; here /m/ comes before it. The vowel may pick up a little nasality from the /m/, but that is not this rule. Surface form: [mæp].","ko":"이 규칙은 모음 뒤의 비음만 봅니다. 여기서는 /m/이 모음 앞에 있습니다. 앞의 /m/ 때문에 모음이 약간 비음성을 띨 수는 있지만, 이 규칙과는 다릅니다. 실제 발음: [mæp]."}},{"id":"apply:pre-voiceless-shortening:beat","p":"pre-voiceless-shortening","q":{"en":"Does pre-voiceless shortening happen in \u003ci>beat\u003c/i> /bit/?","ko":"\u003ci>beat\u003c/i> /bit/에서 무성음 앞 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Short before voiceless /t/. Surface form: [bĭt].","ko":"무성 /t/ 앞이라 짧습니다. 실제 발음: [bĭt]."}},{"id":"apply:pre-voiceless-shortening:bead","p":"pre-voiceless-shortening","q":{"en":"Does pre-voiceless shortening happen in \u003ci>bead\u003c/i> /bid/?","ko":"\u003ci>bead\u003c/i> /bid/에서 무성음 앞 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Full length before voiced /d/. Surface form: [bid].","ko":"유성 /d/ 앞이라 원래 길이. 실제 발음: [bid]."}},{"id":"apply:pre-voiceless-shortening:write","p":"pre-voiceless-shortening","q":{"en":"Does pre-voiceless shortening happen in \u003ci>write\u003c/i> /ɹaɪt/?","ko":"\u003ci>write\u003c/i> /ɹaɪt/에서 무성음 앞 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Short before /t/. Surface form: [ɹăɪt].","ko":"/t/ 앞이라 짧습니다. 실제 발음: [ɹăɪt]."}},{"id":"apply:pre-voiceless-shortening:ride","p":"pre-voiceless-shortening","q":{"en":"Does pre-voiceless shortening happen in \u003ci>ride\u003c/i> /ɹaɪd/?","ko":"\u003ci>ride\u003c/i> /ɹaɪd/에서 무성음 앞 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Noticeably longer before /d/. Surface form: [ɹaɪd].","ko":"/d/ 앞이라 확실히 깁니다. 실제 발음: [ɹaɪd]."}},{"id":"apply:pre-voiceless-shortening:safe","p":"pre-voiceless-shortening","q":{"en":"Does pre-voiceless shortening happen in \u003ci>safe\u003c/i> /seɪf/?","ko":"\u003ci>safe\u003c/i> /seɪf/에서 무성음 앞 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Compare save [seɪv]. Surface form: [sĕɪf].","ko":"save [seɪv]와 비교해 보세요. 실제 발음: [sĕɪf]."}},{"id":"apply:open-syllable-lengthening:see","p":"open-syllable-lengthening","q":{"en":"Does open-syllable lengthening happen in \u003ci>see\u003c/i> /si/?","ko":"\u003ci>see\u003c/i> /si/에서 개음절 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Open syllable: longest. Surface form: [siː].","ko":"개음절이라 가장 깁니다. 실제 발음: [siː]."}},{"id":"apply:open-syllable-lengthening:seat","p":"open-syllable-lengthening","q":{"en":"Does open-syllable lengthening happen in \u003ci>seat\u003c/i> /sit/?","ko":"\u003ci>seat\u003c/i> /sit/에서 개음절 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Closed by /t/. Surface form: [sit].","ko":"/t/로 닫힌 음절. 실제 발음: [sit]."}},{"id":"apply:open-syllable-lengthening:go","p":"open-syllable-lengthening","q":{"en":"Does open-syllable lengthening happen in \u003ci>go\u003c/i> /ɡo/?","ko":"\u003ci>go\u003c/i> /ɡo/에서 개음절 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Open syllable. Surface form: [ɡoː].","ko":"개음절. 실제 발음: [ɡoː]."}},{"id":"apply:open-syllable-lengthening:goat","p":"open-syllable-lengthening","q":{"en":"Does open-syllable lengthening happen in \u003ci>goat\u003c/i> /ɡot/?","ko":"\u003ci>goat\u003c/i> /ɡot/에서 개음절 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Closed by /t/. Surface form: [ɡot].","ko":"/t/로 닫힌 음절. 실제 발음: [ɡot]."}},{"id":"apply:pre-sonorant-lengthening:seal","p":"pre-sonorant-lengthening","q":{"en":"Does pre-sonorant lengthening happen in \u003ci>seal\u003c/i> /sil/?","ko":"\u003ci>seal\u003c/i> /sil/에서 공명음 앞 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before sonorant /l/. Surface form: [siːl].","ko":"공명음 /l/ 앞. 실제 발음: [siːl]."}},{"id":"apply:pre-sonorant-lengthening:seem","p":"pre-sonorant-lengthening","q":{"en":"Does pre-sonorant lengthening happen in \u003ci>seem\u003c/i> /sim/?","ko":"\u003ci>seem\u003c/i> /sim/에서 공명음 앞 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Before sonorant /m/. Surface form: [siːm].","ko":"공명음 /m/ 앞. 실제 발음: [siːm]."}},{"id":"apply:pre-sonorant-lengthening:seed","p":"pre-sonorant-lengthening","q":{"en":"Does pre-sonorant lengthening happen in \u003ci>seed\u003c/i> /sid/?","ko":"\u003ci>seed\u003c/i> /sid/에서 공명음 앞 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Before obstruent /d/. Surface form: [sid].","ko":"장애음 /d/ 앞. 실제 발음: [sid]."}},{"id":"apply:pre-sonorant-lengthening:seep","p":"pre-sonorant-lengthening","q":{"en":"Does pre-sonorant lengthening happen in \u003ci>seep\u003c/i> /sip/?","ko":"\u003ci>seep\u003c/i> /sip/에서 공명음 앞 모음 장음화 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"Before obstruent /p/ (and voiceless, so even shorter). Surface form: [sip].","ko":"장애음 /p/ 앞(무성음이라 더 짧음). 실제 발음: [sip]."}},{"id":"apply:unstressed-shortening:appreciate","p":"unstressed-shortening","q":{"en":"Does unstressed-syllable vowel shortening happen in \u003ci>appreciate\u003c/i> /əˈpɹiʃiˌeɪt/?","ko":"\u003ci>appreciate\u003c/i> /əˈpɹiʃiˌeɪt/에서 비강세 음절 모음 단축 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Same /i/: long under stress, short without it. Surface form: [əˈpɹiːʃĭˌeɪt].","ko":"같은 /i/라도 강세가 있으면 길고 없으면 짧습니다. 실제 발음: [əˈpɹiːʃĭˌeɪt]."}},{"id":"apply:r-coloring:bird","p":"r-coloring","q":{"en":"Does r-coloring happen in \u003ci>bird\u003c/i> /bɜɹd/?","ko":"\u003ci>bird\u003c/i> /bɜɹd/에서 r 음색화 (R-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Stressed r-colored vowel. Surface form: [bɝd].","ko":"강세 r 음색 모음. 실제 발음: [bɝd]."}},{"id":"apply:r-coloring:nurse","p":"r-coloring","q":{"en":"Does r-coloring happen in \u003ci>nurse\u003c/i> /nɜɹs/?","ko":"\u003ci>nurse\u003c/i> /nɜɹs/에서 r 음색화 (R-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Stressed r-colored vowel. Surface form: [nɝs].","ko":"강세 r 음색 모음. 실제 발음: [nɝs]."}},{"id":"apply:r-coloring:butter","p":"r-coloring","q":{"en":"Does r-coloring happen in \u003ci>butter\u003c/i> /ˈbʌtəɹ/?","ko":"\u003ci>butter\u003c/i> /ˈbʌtəɹ/에서 r 음색화 (R-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Unstressed r-colored schwa. Surface form: [ˈbʌɾɚ].","ko":"비강세 r 음색 슈와. 실제 발음: [ˈbʌɾɚ]."}},{"id":"apply:r-coloring:father","p":"r-coloring","q":{"en":"Does r-coloring happen in \u003ci>father\u003c/i> /ˈfɑðəɹ/?","ko":"\u003ci>father\u003c/i> /ˈfɑðəɹ/에서 r 음색화 (R-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Unstressed r-colored schwa. Surface form: [ˈfɑðɚ].","ko":"비강세 r 음색 슈와. 실제 발음: [ˈfɑðɚ]."}},{"id":"apply:r-coloring:teacher","p":"r-coloring","q":{"en":"Does r-coloring happen in \u003ci>teacher\u003c/i> /ˈtitʃəɹ/?","ko":"\u003ci>teacher\u003c/i> /ˈtitʃəɹ/에서 r 음색화 (R-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":0,"x":{"en":"Unstressed r-colored schwa. Surface form: [ˈtitʃɚ].","ko":"비강세 r 음색 슈와. 실제 발음: [ˈtitʃɚ]."}},{"id":"apply:l-coloring:leaf","p":"l-coloring","q":{"en":"Does l-coloring happen in \u003ci>leaf\u003c/i> /lif/?","ko":"\u003ci>leaf\u003c/i> /lif/에서 l 음색화 (L-coloring) 현상이 일어나나요?"},"c":[{"en":"Yes, it happens","ko":"네, 일어납니다"},{"en":"No, it does not happen","ko":"아니요, 일어나지 않습니다"}],"a":1,"x":{"en":"/l/ before a vowel is clear, so there is no l-coloring. Surface form: [lif].","ko":"모음 앞의 /l/은 밝은 l이라 l 음색화가 없습니다. 실제 발음: [lif]."}}]};</script>
+<script src="three.min.js"></script>
+<script>/* Allophonic Race: a 3D obstacle course (three.js) in the style of a fairy-tale running game.
+   The knight runs into the screen; each obstacle is a row of doors, one per answer.
+   Move to the right door before the obstacle arrives. Python builds the run and logs the result. */
+(function () {
+  const T = window.THREE;
+  const TX = {
+    en: { start: "Choose your settings above and press <b>Start the race</b>.", gate: "Gate", time: "Time",
+      right: "Nice jump!", wrong: "Crash!", timeout: "Too slow!", answer: "Answer", next: "Keep running",
+      keys: "← → to change lanes · 1–4 to jump to a lane · or tap an answer", go: "GO!",
+      finish: "Finish!", result: (r, n) => `${r} of ${n} gates cleared`, penalty: s => `includes +${s} s for crashes`,
+      grade: "Grade", saving: "Saving your results…", streak: c => `${c} in a row!` },
+    ko: { start: "위에서 설정을 고르고 <b>레이스 시작</b>을 누르세요.", gate: "장애물", time: "시간",
+      right: "점프 성공!", wrong: "쾅!", timeout: "늦었어요!", answer: "정답", next: "계속 달리기",
+      keys: "← → 레인 이동 · 숫자 1–4로 바로 이동 · 또는 보기를 누르세요", go: "출발!",
+      finish: "골인!", result: (r, n) => `${n}개 장애물 중 ${r}개 통과`, penalty: s => `넘어진 시간 +${s}초 포함`,
+      grade: "등급", saving: "결과를 저장하는 중…", streak: c => `${c}연속 성공!` },
+  };
+  const SPEED = 10, FREE = 2.2, PENALTY = 3, ROAD_W = 13;
+  const C = { green: 0x1f5c4b, green2: 0x2f7a63, mint: 0x8fd1b4, silver: 0xd9dde3, steel: 0x9aa3ad, gold: 0xe2b43b,
+    skin: 0xf2c9a8, boot: 0x5b4636, road: 0xd9c08c, grass: 0x9ed38a, sky: 0xbfe6ff };
+  let G = null; // the running game
+
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const strip = s => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+  function root() { return document.getElementById("tr-root"); }
+
+  function idle() {
+    const r = root();
+    if (!r) { setTimeout(idle, 250); return; }
+    if (G && G.active) return;
+    if (!T) { r.innerHTML = '<p class="tr-msg">3D library failed to load.</p>'; return; }
+    r.innerHTML = `<div class="tr-stage"><canvas class="tr-canvas"></canvas><div class="tr-center tr-hello">${TX.en.start}<br>${TX.ko.start}</div></div>`;
+    const prev = buildWorld(r, null, true);
+    let t0 = performance.now();
+    const spin = now => {
+      if (G && G.active) { prev.renderer.dispose(); return; }
+      const t = (now - t0) / 1000;
+      prev.player.position.z = -t * 3;
+      animateRunner(prev.knight, t * 1.6, 1);
+      followCamera(prev, 1);
+      prev.renderer.render(prev.scene, prev.camera);
+      if (document.body.contains(prev.canvas)) requestAnimationFrame(spin);
+    };
+    requestAnimationFrame(spin);
+  }
+
+  /* ---------- world ---------- */
+  function buildWorld(r, items, preview) {
+    const canvas = $(".tr-canvas", r);
+    const w = r.clientWidth || 900, h = Math.round(Math.min(560, Math.max(360, w * 0.56)));
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(w, h, false);
+    canvas.style.width = "100%"; canvas.style.height = h + "px";
+    renderer.shadowMap.enabled = true;
+    const scene = new T.Scene();
+    scene.background = new T.Color(C.sky);
+    scene.fog = new T.Fog(C.sky, 60, 150);
+    const camera = new T.PerspectiveCamera(58, w / h, 0.1, 400);
+    scene.add(new T.HemisphereLight(0xffffff, 0x88aa77, 0.85));
+    const sun = new T.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(-20, 40, 20); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 120 });
+    scene.add(sun); scene.add(sun.target);
+
+    const n = items ? items.length : 0;
+    const spacing = items ? SPEED * (G.seconds + FREE) : 0;
+    const first = 30;
+    const length = items ? first + n * spacing + 70 : 2000;
+
+    // ground, road, lane stripes
+    const grass = new T.Mesh(new T.PlaneGeometry(400, length + 300), new T.MeshLambertMaterial({ color: C.grass }));
+    grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.02, -length / 2 + 60); grass.receiveShadow = true; scene.add(grass);
+    const road = new T.Mesh(new T.PlaneGeometry(ROAD_W, length + 120), new T.MeshLambertMaterial({ color: C.road }));
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -length / 2 + 40); road.receiveShadow = true; scene.add(road);
+    const edgeMat = new T.MeshLambertMaterial({ color: 0xc9a86a });
+    for (const x of [-ROAD_W / 2, ROAD_W / 2]) {
+      const e = new T.Mesh(new T.BoxGeometry(0.5, 0.35, length + 120), edgeMat);
+      e.position.set(x, 0.17, -length / 2 + 40); e.castShadow = true; scene.add(e);
+    }
+    const dashMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 });
+    for (let z = 20; z > -length; z -= 6) for (const x of [-ROAD_W / 6, ROAD_W / 6]) {
+      const d = new T.Mesh(new T.PlaneGeometry(0.18, 2.4), dashMat);
+      d.rotation.x = -Math.PI / 2; d.position.set(x, 0.01, z); scene.add(d);
+    }
+    // fairy-tale scenery
+    const rnd = mulberry(7);
+    const trunk = new T.MeshLambertMaterial({ color: 0x8a5a3b });
+    const leaves = [0x4fa36b, 0x6cbf7a, 0x3d8c5c].map(c => new T.MeshLambertMaterial({ color: c }));
+    const capMats = [0xe65a5a, 0xf08a3c, 0xb36ad6].map(c => new T.MeshLambertMaterial({ color: c }));
+    const white = new T.MeshLambertMaterial({ color: 0xffffff });
+    for (let z = 10; z > -length - 40; z -= 7 + rnd() * 6) {
+      for (const side of [-1, 1]) {
+        const x = side * (ROAD_W / 2 + 3 + rnd() * 16);
+        if (rnd() < 0.72) {
+          const t = new T.Group();
+          const tr = new T.Mesh(new T.CylinderGeometry(0.35, 0.45, 2.2, 7), trunk); tr.position.y = 1.1; t.add(tr);
+          const lf = new T.Mesh(new T.ConeGeometry(1.8 + rnd(), 4 + rnd() * 2, 8), leaves[(rnd() * 3) | 0]); lf.position.y = 4.2; t.add(lf);
+          t.position.set(x, 0, z + rnd() * 4); t.traverse(o => { o.castShadow = true; }); scene.add(t);
+        } else {
+          const m = new T.Group();
+          const st = new T.Mesh(new T.CylinderGeometry(0.3, 0.4, 1.1, 8), white); st.position.y = 0.55; m.add(st);
+          const cap = new T.Mesh(new T.SphereGeometry(1.1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), capMats[(rnd() * 3) | 0]); cap.position.y = 1.05; m.add(cap);
+          m.position.set(x, 0, z); m.scale.setScalar(0.8 + rnd() * 0.8); m.traverse(o => { o.castShadow = true; }); scene.add(m);
+        }
+      }
+    }
+    const cloudMat = new T.MeshLambertMaterial({ color: 0xffffff });
+    for (let i = 0; i < 26; i++) {
+      const c = new T.Group();
+      for (let k = 0; k < 4; k++) { const s = new T.Mesh(new T.SphereGeometry(2 + rnd() * 1.5, 10, 8), cloudMat); s.position.set(k * 2.4, rnd(), rnd()); c.add(s); }
+      c.position.set((rnd() - 0.5) * 160, 26 + rnd() * 12, -rnd() * length - 30); scene.add(c);
+    }
+    // a castle beyond the finish line
+    const castle = makeCastle(); castle.position.set(0, 0, -length - 25); scene.add(castle);
+
+    // gates
+    const gates = [];
+    if (items) items.forEach((it, i) => {
+      const z = -(first + i * spacing + G.seconds * SPEED);
+      const g = makeGateRow(it, z); scene.add(g.group); gates.push(g);
+    });
+    let finish = null;
+    if (items) {
+      finish = makeFinish(); finish.position.z = -(first + n * spacing + 40); scene.add(finish);
+    }
+
+    const knight = makeKnight();
+    const player = new T.Group(); player.add(knight); scene.add(player);
+    const shadow = new T.Mesh(new T.CircleGeometry(0.75, 20), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18 }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02; player.add(shadow);
+    const world = { renderer, scene, camera, canvas, player, knight, gates, finish, sun, length, first, spacing, h };
+    followCamera(world, 1);
+    return world;
+  }
+
+  function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /* ---------- the knight, seen from behind ---------- */
+  function makeKnight() {
+    const k = new T.Group();
+    const mat = c => new T.MeshLambertMaterial({ color: c });
+    const part = (geo, m, x, y, z) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; return o; };
+    const armor = mat(C.silver), steel = mat(C.steel), tabard = mat(C.green), gold = mat(C.gold), boot = mat(C.boot), plume = mat(0xd64545);
+    // legs (pivot at the hip)
+    const legs = [];
+    for (const s of [-1, 1]) {
+      const hip = new T.Group(); hip.position.set(0.28 * s, 1.05, 0);
+      hip.add(part(new T.BoxGeometry(0.34, 0.62, 0.36), steel, 0, -0.3, 0));
+      hip.add(part(new T.BoxGeometry(0.38, 0.3, 0.52), boot, 0, -0.78, -0.06));
+      k.add(hip); legs.push(hip);
+    }
+    // body, tabard, belt
+    k.add(part(new T.BoxGeometry(1.0, 0.95, 0.62), armor, 0, 1.55, 0));
+    k.add(part(new T.BoxGeometry(0.92, 0.9, 0.08), tabard, 0, 1.45, 0.33));
+    k.add(part(new T.BoxGeometry(1.04, 0.14, 0.66), gold, 0, 1.12, 0));
+    // arms (pivot at the shoulder)
+    const arms = [];
+    for (const s of [-1, 1]) {
+      const sh = new T.Group(); sh.position.set(0.64 * s, 1.92, 0);
+      sh.add(part(new T.SphereGeometry(0.24, 10, 8), armor, 0, 0, 0));
+      sh.add(part(new T.BoxGeometry(0.26, 0.72, 0.28), steel, 0, -0.42, 0));
+      sh.add(part(new T.SphereGeometry(0.15, 8, 6), mat(0x6b5a4a), 0, -0.82, 0));
+      k.add(sh); arms.push(sh);
+    }
+    // helmet with plume, seen from behind
+    const head = new T.Group(); head.position.set(0, 2.42, 0);
+    head.add(part(new T.SphereGeometry(0.46, 16, 12), armor, 0, 0, 0));
+    head.add(part(new T.BoxGeometry(0.94, 0.1, 0.94), steel, 0, -0.18, 0));
+    const pl = part(new T.ConeGeometry(0.16, 0.7, 8), plume, 0, 0.55, 0.05); pl.rotation.x = 0.5; head.add(pl);
+    k.add(head);
+    // sword on the back and a green cape
+    const sword = new T.Group(); sword.position.set(0.15, 1.6, 0.38); sword.rotation.z = 0.55;
+    sword.add(part(new T.BoxGeometry(0.12, 1.3, 0.05), mat(0xeef2f6), 0, 0.2, 0));
+    sword.add(part(new T.BoxGeometry(0.46, 0.08, 0.1), gold, 0, -0.46, 0));
+    sword.add(part(new T.BoxGeometry(0.1, 0.3, 0.1), mat(0x6b4b2e), 0, -0.64, 0));
+    k.add(sword);
+    const cape = new T.Group(); cape.position.set(0, 2.02, 0.36);
+    const cloth = part(new T.BoxGeometry(1.06, 1.25, 0.05), tabard, 0, -0.62, 0); cape.add(cloth);
+    cloth.add(part(new T.BoxGeometry(0.3, 0.3, 0.06), gold, 0, 0.12, 0.02));
+    k.add(cape);
+    k.userData = { legs, arms, cape, head };
+    k.scale.setScalar(0.9);
+    return k;
+  }
+
+  function animateRunner(k, phase, speedK) {
+    const { legs, arms, cape, head } = k.userData;
+    const s = Math.sin(phase * 9);
+    legs[0].rotation.x = s * 0.75 * speedK; legs[1].rotation.x = -s * 0.75 * speedK;
+    arms[0].rotation.x = -s * 0.8 * speedK; arms[1].rotation.x = s * 0.8 * speedK;
+    cape.rotation.x = 0.35 + Math.abs(Math.sin(phase * 4.5)) * 0.25 * speedK;
+    k.position.y = Math.abs(Math.cos(phase * 9)) * 0.16 * speedK;
+    head.rotation.z = s * 0.04;
+  }
+
+  /* ---------- gates, finish, castle ---------- */
+  function lanes(n) {
+    const span = ROAD_W - 4, out = [];
+    for (let i = 0; i < n; i++) out.push(n === 1 ? 0 : -span / 2 + span * i / (n - 1));
+    return out;
+  }
+
+  function labelTexture(num, text, color) {
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 256;
+    const x = cv.getContext("2d");
+    x.fillStyle = color; roundRect(x, 6, 6, 500, 244, 34); x.fill();
+    x.fillStyle = "#ffffff"; roundRect(x, 18, 18, 476, 220, 26); x.fill();
+    x.fillStyle = color; x.beginPath(); x.arc(70, 128, 44, 0, Math.PI * 2); x.fill();
+    x.fillStyle = "#fff"; x.font = "bold 56px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(num), 70, 131);
+    x.fillStyle = "#22313a"; x.textAlign = "left";
+    let size = 46, lines;
+    for (; size >= 24; size -= 4) {
+      x.font = `bold ${size}px "Noto Sans", "DejaVu Sans", "Charis SIL", sans-serif`;
+      lines = wrap(x, text, 370);
+      if (lines.length * size * 1.15 <= 200 && lines.length <= 4) break;
+    }
+    const lh = size * 1.15, y0 = 128 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => x.fillText(l, 128, y0 + i * lh));
+    const tex = new T.CanvasTexture(cv); tex.anisotropy = 4;
+    return tex;
+  }
+  function wrap(x, text, w) {
+    const words = text.split(/\s+/), out = []; let cur = "";
+    for (const wd of words) { const t = cur ? cur + " " + wd : wd; if (x.measureText(t).width > w && cur) { out.push(cur); cur = wd; } else cur = t; }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function roundRect(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+
+  function makeGateRow(it, z) {
+    const group = new T.Group(); group.position.z = z;
+    const xs = lanes(it.choices.length);
+    const pillarMat = new T.MeshLambertMaterial({ color: 0xa58a6a });
+    const doors = [];
+    const width = Math.min(4.2, (ROAD_W - 1) / it.choices.length - 0.3);
+    xs.forEach((x, i) => {
+      const g = new T.Group(); g.position.x = x;
+      for (const s of [-1, 1]) {
+        const p = new T.Mesh(new T.BoxGeometry(0.4, 4.6, 0.6), pillarMat); p.position.set(s * width / 2, 2.3, 0); p.castShadow = true; g.add(p);
+        const top = new T.Mesh(new T.ConeGeometry(0.42, 0.8, 4), new T.MeshLambertMaterial({ color: C.green2 })); top.position.set(s * width / 2, 5, 0); top.rotation.y = Math.PI / 4; g.add(top);
+      }
+      const sign = new T.Mesh(new T.PlaneGeometry(width + 0.4, (width + 0.4) / 2), new T.MeshBasicMaterial({ map: labelTexture(i + 1, strip(it.choices[i]), "#1f5c4b"), transparent: true }));
+      sign.position.set(0, 4.6 + (width + 0.4) / 4 - 0.2, 0.05); g.add(sign);
+      // the low hurdle the knight has to clear
+      const bar = new T.Mesh(new T.BoxGeometry(width - 0.4, 0.5, 0.35), new T.MeshLambertMaterial({ color: 0xf3e3b6 }));
+      bar.position.set(0, 0.7, 0); bar.castShadow = true; g.add(bar);
+      const stripes = new T.Mesh(new T.BoxGeometry(width - 0.38, 0.16, 0.37), new T.MeshLambertMaterial({ color: 0xe65a5a }));
+      stripes.position.set(0, 0.7, 0); g.add(stripes);
+      group.add(g);
+      doors.push({ g, bar, stripes, sign, x });
+    });
+    return { group, doors, z, xs, item: it, done: false };
+  }
+
+  function makeFinish() {
+    const f = new T.Group();
+    const pm = new T.MeshLambertMaterial({ color: C.green });
+    for (const s of [-1, 1]) { const p = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 7, 10), pm); p.position.set(s * (ROAD_W / 2 + 0.4), 3.5, 0); p.castShadow = true; f.add(p); }
+    const cv = document.createElement("canvas"); cv.width = 512; cv.height = 64;
+    const x = cv.getContext("2d");
+    for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? "#222" : "#fff"; x.fillRect(i * 16, j * 16, 16, 16); }
+    const banner = new T.Mesh(new T.PlaneGeometry(ROAD_W + 1.5, 1.4), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), side: T.DoubleSide }));
+    banner.position.y = 6.4; f.add(banner);
+    const line = new T.Mesh(new T.PlaneGeometry(ROAD_W, 1.2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv) }));
+    line.rotation.x = -Math.PI / 2; line.position.y = 0.02; f.add(line);
+    return f;
+  }
+
+  function makeCastle() {
+    const c = new T.Group();
+    const wall = new T.MeshLambertMaterial({ color: 0xf1e7d0 }), roof = new T.MeshLambertMaterial({ color: 0x3f7fbf });
+    const keep = new T.Mesh(new T.BoxGeometry(14, 10, 8), wall); keep.position.y = 5; c.add(keep);
+    for (const x of [-8, 8]) {
+      const t = new T.Mesh(new T.CylinderGeometry(2.2, 2.4, 15, 14), wall); t.position.set(x, 7.5, 0); c.add(t);
+      const r = new T.Mesh(new T.ConeGeometry(2.8, 5, 14), roof); r.position.set(x, 17.5, 0); c.add(r);
+    }
+    const mid = new T.Mesh(new T.ConeGeometry(5, 6, 4), roof); mid.position.y = 13; mid.rotation.y = Math.PI / 4; c.add(mid);
+    const door = new T.Mesh(new T.PlaneGeometry(3.5, 5), new T.MeshLambertMaterial({ color: 0x8a5a3b })); door.position.set(0, 2.5, 4.01); c.add(door);
+    return c;
+  }
+
+  function followCamera(w, k) {
+    const p = w.player.position;
+    const tx = p.x * 0.55, ty = 4.6, tz = p.z + 8.5;
+    w.camera.position.x += (tx - w.camera.position.x) * k;
+    w.camera.position.y += (ty - w.camera.position.y) * k;
+    w.camera.position.z = tz;
+    w.camera.lookAt(p.x * 0.75, 1.9, p.z - 10);
+    w.sun.position.set(p.x - 20, 40, p.z + 20); w.sun.target.position.set(p.x, 0, p.z - 10);
+  }
+
+  /* ---------- the race ---------- */
+  function start(json) {
+    if (!json || !T) return;
+    const p = JSON.parse(json);
+    if (G) stop();
+    const r = root();
+    const tx = TX[p.lang] || TX.en;
+    r.innerHTML = `<div class="tr-stage"><canvas class="tr-canvas"></canvas>
+      <div class="tr-hud"><div class="tr-prog"><span class="tr-prog-fill"></span><span class="tr-prog-dot"></span><span class="tr-flag">🏁</span></div>
+        <div class="tr-count"></div><div class="tr-clock"></div></div>
+      <div class="tr-center tr-big"></div><div class="tr-pop"></div>
+      <div class="tr-q"><div class="tr-timer"><span></span></div><div class="tr-proc"></div><div class="tr-text"></div><div class="tr-choices"></div><p class="tr-keys">${tx.keys}</p></div>
+      <div class="tr-fb"></div></div>`;
+    G = { ...p, tx, active: true, i: 0, lane: 0, laneX: 0, answers: [], penalty: 0, combo: 0, best: 0, clock: 0, phase: 0,
+      state: "count", stateT: 0, last: performance.now(), raf: 0 };
+    G.world = buildWorld(r, p.items, false);
+    G.lane = Math.floor((p.items[0].choices.length - 1) / 2); G.laneX = lanes(p.items[0].choices.length)[G.lane];
+    G.world.player.position.x = G.laneX;
+    document.addEventListener("keydown", onKey);
+    const cv = G.world.canvas;
+    cv.addEventListener("touchstart", e => { G.touch = e.touches[0].clientX; }, { passive: true });
+    cv.addEventListener("touchend", e => { if (G.touch == null) return; const dx = e.changedTouches[0].clientX - G.touch; if (Math.abs(dx) > 30) move(dx > 0 ? 1 : -1); G.touch = null; });
+    r.scrollIntoView({ behavior: "smooth", block: "start" });
+    showQuestion();
+    G.raf = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    if (!G) return;
+    cancelAnimationFrame(G.raf);
+    document.removeEventListener("keydown", onKey);
+    G.active = false;
+  }
+
+  function current() { return G.world.gates[G.i]; }
+
+  function showQuestion() {
+    const g = current(); if (!g) return;
+    const it = g.item;
+    $(".tr-proc").textContent = it.title;
+    $(".tr-text").innerHTML = it.q;
+    $(".tr-choices").className = `tr-choices n${it.choices.length}`;
+    $(".tr-choices").innerHTML = it.choices.map((c, k) => `<button type="button" data-k="${k}"><kbd>${k + 1}</kbd><span>${c}</span></button>`).join("");
+    $(".tr-choices").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setLane(+b.dataset.k)));
+    const xs = lanes(it.choices.length);
+    // keep the knight in the nearest lane of the new row
+    let best = 0; xs.forEach((x, k) => { if (Math.abs(x - G.world.player.position.x) < Math.abs(xs[best] - G.world.player.position.x)) best = k; });
+    G.lane = best; G.xs = xs; G.picked = false; G.qT = G.clock; markLane();
+    $(".tr-q").classList.add("show");
+    hud();
+  }
+
+  function markLane() {
+    $(".tr-choices").querySelectorAll("button").forEach((b, k) => b.classList.toggle("on", G.picked && k === G.lane));
+  }
+  function setLane(k) {
+    if (G.state !== "run" && G.state !== "count") return;
+    if (!$(".tr-q").classList.contains("show")) return;
+    if (k >= 0 && k < G.xs.length) { G.lane = k; G.picked = true; G.pickT = G.clock; markLane(); }
+  }
+  function move(d) { if (!G.picked) { setLane(G.lane + (d > 0 ? 0 : 0)); } setLane(Math.max(0, Math.min(G.xs.length - 1, G.lane + d))); }
+
+  function onKey(e) {
+    if (!G || !G.active) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+    if (G.state === "feedback") { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); resume(); } return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+    else if (/^[1-4]$/.test(e.key)) { e.preventDefault(); setLane(+e.key - 1); }
+  }
+
+  function hud() {
+    const n = G.items.length, done = Math.min(G.i, n);
+    $(".tr-prog-fill").style.width = `${done / n * 100}%`; $(".tr-prog-dot").style.left = `${done / n * 100}%`;
+    $(".tr-count").textContent = `${G.tx.gate} ${Math.min(G.i + 1, n)} / ${n}`;
+    $(".tr-clock").textContent = `${G.tx.time} ${(G.clock + G.penalty).toFixed(1)}s`;
+  }
+
+  function pop(text, cls) {
+    const el = $(".tr-pop"); el.textContent = text; el.className = `tr-pop show ${cls}`;
+    setTimeout(() => { if (el) el.className = "tr-pop"; }, 1000);
+  }
+
+  function loop(now) {
+    if (!G || !G.active) return;
+    const dt = Math.min(0.05, (now - G.last) / 1000); G.last = now;
+    const w = G.world, P = w.player;
+    G.stateT += dt;
+    if (G.state === "count") {
+      const left = 3 - Math.floor(G.stateT);
+      $(".tr-big").textContent = left > 0 ? left : G.tx.go;
+      $(".tr-big").className = "tr-center tr-big show";
+      if (G.stateT >= 3.6) { G.state = "run"; G.stateT = 0; $(".tr-big").className = "tr-center tr-big"; }
+      animateRunner(w.knight, G.phase += dt * 0.15, 0.25);
+    } else if (G.state === "run" || G.state === "jump" || G.state === "finish") {
+      const sp = SPEED * (1 + Math.min(G.combo, 5) * 0.04) * (G.state === "finish" ? 1.1 : 1);
+      P.position.z -= sp * dt;
+      G.clock += dt;
+      G.phase += dt;
+      animateRunner(w.knight, G.phase, 1);
+      const g = current();
+      if (g && G.state !== "finish") {
+        const dist = P.position.z - g.z; // > 0 while the gate is ahead
+        const frac = Math.max(0, Math.min(1, dist / (G.seconds * SPEED)));
+        $(".tr-timer span").style.width = `${frac * 100}%`;
+        $(".tr-timer span").className = frac < 0.3 ? "low" : frac < 0.6 ? "mid" : "";
+        if (dist <= 1.4 && !g.done) resolve(g);
+        const fade = Math.max(0, Math.min(1, (dist - 1) / 9));
+        g.doors.forEach(d => { d.sign.material.opacity = fade; });
+      }
+      const prev = w.gates[G.i - 1] || (G.state === "jump" ? current() : null);
+      if (prev) prev.doors.forEach(d => { d.sign.material.opacity = 0; });
+      if (G.state === "jump") {
+        const t = G.stateT / 0.7;
+        w.knight.position.y = Math.sin(Math.min(1, t) * Math.PI) * 2.6;
+        w.knight.rotation.x = -Math.sin(Math.min(1, t) * Math.PI) * 0.35;
+        if (t >= 1) { G.state = "run"; G.stateT = 0; w.knight.rotation.x = 0; afterGate(); }
+      }
+      if (G.state === "finish" && P.position.z <= w.finish.position.z) { end(); return; }
+    } else if (G.state === "crash") {
+      const t = G.stateT;
+      w.knight.rotation.x = Math.min(1.35, t * 4);
+      w.knight.position.y = 0;
+      P.position.z += Math.max(0, 1.2 - t * 3) * dt * 6;
+      if (t > 0.9 && !G.fbShown) { G.fbShown = true; showFeedback(); }
+    }
+    // lane change, smoothly
+    if (G.xs) P.position.x += (G.xs[G.lane] - P.position.x) * Math.min(1, dt * 9);
+    w.knight.rotation.z = (P.position.x - (G.xs ? G.xs[G.lane] : 0)) * 0.08;
+    followCamera(w, Math.min(1, dt * 5));
+    hud();
+    w.renderer.render(w.scene, w.camera);
+    G.raf = requestAnimationFrame(loop);
+  }
+
+  function resolve(g) {
+    g.done = true;
+    const it = g.item, timeout = !G.picked, ok = !timeout && G.lane === it.answer;
+    const rt = Math.round(((timeout ? G.clock : G.pickT) - G.qT) * 10) / 10;
+    G.answers.push({ id: it.id, chosen: timeout ? "" : (it.order ? it.order[G.lane] : G.lane), correct: ok, rt, timeout });
+    $(".tr-choices").querySelectorAll("button").forEach((b, k) => { b.disabled = true; if (k === it.answer) b.classList.add("right"); else if (k === G.lane) b.classList.add("wrong"); });
+    g.doors.forEach((d, k) => {
+      if (k === it.answer) { d.stripes.material = new T.MeshLambertMaterial({ color: 0x3a9d7c }); }
+      else d.stripes.material = new T.MeshLambertMaterial({ color: 0x9aa3ad });
+    });
+    if (ok) {
+      G.combo++; G.best = Math.max(G.best, G.combo);
+      G.state = "jump"; G.stateT = 0;
+      pop(G.combo >= 3 ? G.tx.streak(G.combo) : G.tx.right, "good");
+      const d = g.doors[G.lane]; d.bar.visible = false; d.stripes.visible = false;
+    } else {
+      G.combo = 0; G.penalty += PENALTY;
+      G.state = "crash"; G.stateT = 0; G.fbShown = false;
+      pop(`${timeout ? G.tx.timeout : G.tx.wrong} +${PENALTY}s`, "bad");
+      const d = g.doors[G.lane]; d.bar.rotation.x = -1.2; d.stripes.rotation.x = -1.2; d.bar.position.z -= 0.4; d.stripes.position.z -= 0.4;
+    }
+  }
+
+  function showFeedback() {
+    const it = current().item;
+    const fb = $(".tr-fb");
+    fb.innerHTML = `<p><b>${G.tx.answer}:</b> ${it.choices[it.answer]}</p><p>${it.explain}</p><button type="button">${G.tx.next} ▶</button>`;
+    fb.className = "tr-fb show";
+    G.state = "feedback";
+    $(".tr-fb button").addEventListener("click", resume);
+    $(".tr-fb button").focus({ preventScroll: true });
+  }
+
+  function resume() {
+    if (!G || G.state !== "feedback") return;
+    $(".tr-fb").className = "tr-fb";
+    const w = G.world; w.knight.rotation.x = 0;
+    // stand up just past the wrong door
+    w.player.position.z = current().z - 1.5;
+    G.state = "run"; G.stateT = 0;
+    afterGate();
+  }
+
+  function afterGate() {
+    G.i++;
+    if (G.i >= G.items.length) {
+      G.state = "finish"; $(".tr-q").classList.remove("show"); hud();
+      return;
+    }
+    // the next question appears once the knight has run past the free stretch
+    $(".tr-q").classList.remove("show");
+    const target = G.i;
+    const wait = () => { if (!G || !G.active || G.i !== target) return;
+      const g = current(); if (G.world.player.position.z - g.z <= G.seconds * SPEED + 0.5) showQuestion(); else requestAnimationFrame(wait); };
+    requestAnimationFrame(wait);
+  }
+
+  function end() {
+    const right = G.answers.filter(a => a.correct).length, n = G.answers.length;
+    const total = Math.round((G.clock + G.penalty) * 10) / 10;
+    const rate = right / Math.max(1, n);
+    const grade = rate === 1 ? "S" : rate >= 0.8 ? "A" : rate >= 0.6 ? "B" : "C";
+    G.state = "done";
+    confetti();
+    $(".tr-q").classList.remove("show");
+    const big = $(".tr-big");
+    big.innerHTML = `<div class="tr-end"><h2>${G.tx.finish}</h2><div class="tr-grade g${grade}">${grade}</div>
+      <p class="big">${G.tx.result(right, n)}</p><p>${G.tx.time} ${total}s${G.penalty ? ` <span class="muted">(${G.tx.penalty(G.penalty)})</span>` : ""}</p><p class="muted tr-saving">${G.tx.saving}</p></div>`;
+    big.className = "tr-center tr-big show end";
+    const res = { session: G.session, finished: true, time: total, penalty: G.penalty, best: G.best, grade, answers: G.answers };
+    // keep the scene alive a little for the confetti, then stop
+    const w = G.world; let t = 0; const t0 = performance.now();
+    const outro = now => { t = (now - t0) / 1000; w.player.position.z -= Math.max(0, 6 - t * 4) * 0.016; animateRunner(w.knight, G.phase += 0.016 * Math.max(0, 1 - t / 1.5), Math.max(0, 1 - t / 1.5));
+      tickConfetti(); followCamera(w, 0.08); w.renderer.render(w.scene, w.camera); if (t < 6 && G && G.state === "done") requestAnimationFrame(outro); };
+    requestAnimationFrame(outro);
+    document.removeEventListener("keydown", onKey);
+    G.active = false;
+    send(res);
+  }
+
+  function confetti() {
+    const w = G.world; G.conf = [];
+    const cols = [0xe65a5a, 0xe2b43b, 0x3a9d7c, 0x4f86d6, 0xb36ad6];
+    for (let i = 0; i < 160; i++) {
+      const m = new T.Mesh(new T.PlaneGeometry(0.22, 0.32), new T.MeshBasicMaterial({ color: cols[i % 5], side: T.DoubleSide }));
+      m.position.set(w.player.position.x + (Math.random() - 0.5) * 12, 7 + Math.random() * 5, w.player.position.z - 6 + (Math.random() - 0.5) * 8);
+      m.userData.v = new T.Vector3((Math.random() - 0.5) * 0.06, -0.03 - Math.random() * 0.04, 0);
+      w.scene.add(m); G.conf.push(m);
+    }
+  }
+  function tickConfetti() { (G.conf || []).forEach(m => { m.position.add(m.userData.v); m.rotation.x += 0.1; m.rotation.y += 0.07; }); }
+
+  function send(res) {
+    if (typeof window.TalesRace.onFinish === "function") {  // standalone page (no Gradio): the page shows and keeps the result
+      const m = $(".tr-saving"); if (m) m.textContent = "";
+      try { window.TalesRace.onFinish(res); } catch (e) { console.error(e); }
+      return;
+    }
+    const box = document.querySelector("#tr_result textarea, #tr_result input");
+    const btn = document.querySelector("#tr_submit");
+    if (!box || !btn) return;
+    const proto = box.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(box, JSON.stringify(res));
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    setTimeout(() => { btn.click(); const m = $(".tr-saving"); if (m) m.textContent = ""; }, 300);
+  }
+
+  window.TalesRace = { start, idle, stop };
+  if (/[?&]trtest\b/.test(location.search)) window.TalesRace.peek = () => G && { state: G.state, i: G.i, answer: G.items[G.i] && G.items[G.i].answer, lane: G.lane };
+  if (document.readyState !== "loading") setTimeout(idle, 400); else document.addEventListener("DOMContentLoaded", () => setTimeout(idle, 400));
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  const BANK = window.RACE_BANK;
+  const KEY = "allophone-race-v1", LANG_KEY = "allophone-lang";
+  const UI = {
+    back: { en: "← Allophonic Process · Lab", ko: "← Allophonic Process · 실험실" },
+    title: { en: "Allophonic Race", ko: "Allophonic Race (장애물 레이스)" },
+    beta: { en: "Beta", ko: "Beta" },
+    intro: { en: "Run the knight to the castle. Every obstacle is a row of doors, one for each answer. Move to the right door before you reach it and the knight jumps over. A wrong door, or no choice, is a crash and adds 3 seconds.",
+             ko: "기사를 성까지 달리게 하세요. 장애물마다 보기 수만큼 문이 있습니다. 도착하기 전에 정답 문으로 옮기면 뛰어넘고, 틀리거나 고르지 못하면 넘어져 기록에 3초가 붙습니다." },
+    n: { en: "Obstacles", ko: "장애물 수" },
+    sec: { en: "Seconds per obstacle", ko: "장애물당 제한 시간(초)" },
+    start: { en: "Start the race", ko: "레이스 시작" },
+    restart: { en: "Run again", ko: "다시 달리기" },
+    procs: { en: "Processes: all 18", ko: "과정: 18개 전체" },
+    procsSome: { en: "Processes: {n} chosen", ko: "과정: {n}개 선택" },
+    all: { en: "Select all", ko: "전체 선택" },
+    none: { en: "Clear", ko: "선택 해제" },
+    finish: { en: "Finish! 🏁 Grade {g}", ko: "골인! 🏁 등급 {g}" },
+    line: { en: "{r} of {n} obstacles cleared · time {t} s", ko: "{n}개 장애물 중 {r}개 통과 · 기록 {t}초" },
+    pen: { en: " (includes +{p} s for crashes)", ko: " (넘어진 시간 +{p}초 포함)" },
+    newBest: { en: "New best!", ko: "최고 기록!" },
+    cols: { en: ["Process", "Cleared", "Obstacles"], ko: ["과정", "통과", "장애물"] },
+    review: { en: "Review", ko: "복습" },
+    best: { en: "Your best with {n} obstacles: grade {g}, {t} s.", ko: "장애물 {n}개 최고 기록: 등급 {g}, {t}초." },
+    privacy: { en: "Your results stay in this browser only. Nothing is sent anywhere.", ko: "기록은 이 브라우저에만 저장되며 어디에도 전송되지 않습니다." },
+  };
+  let lang = "en";
+  try { const v = localStorage.getItem(LANG_KEY); if (v === "en" || v === "ko") lang = v; } catch (e) {}
+  const t = (k, vars) => { let s = UI[k][lang]; for (const v in (vars || {})) s = s.replace("{" + v + "}", vars[v]); return s; };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const title = pid => { const p = BANK.procs.find(x => x.id === pid); return p ? p[lang] : pid; };
+  const $ = id => document.getElementById(id);
+
+  // processes
+  const chosen = new Set();
+  function drawChips() {
+    $("chips").innerHTML = BANK.procs.map(p => `<button type="button" class="chip" data-p="${p.id}" aria-pressed="${chosen.has(p.id)}">${esc(p[lang])}</button>`).join("");
+    $("chips").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+      chosen.has(b.dataset.p) ? chosen.delete(b.dataset.p) : chosen.add(b.dataset.p); drawChips(); }));
+    document.querySelector("[data-t=procs]").textContent = chosen.size && chosen.size < BANK.procs.length ? t("procsSome", { n: chosen.size }) : t("procs");
+  }
+  $("all").addEventListener("click", () => { BANK.procs.forEach(p => chosen.add(p.id)); drawChips(); });
+  $("none").addEventListener("click", () => { chosen.clear(); drawChips(); });
+
+  // store (this browser only)
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { best: {}, runs: [] }; } catch (e) { return { best: {}, runs: [] }; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  const rank = g => "SABC".indexOf(g);
+  function showBest() {
+    const n = +$("n").value, b = load().best[n];
+    $("best").textContent = b ? t("best", { n, g: b.grade, t: b.time }) : "";
+  }
+
+  function relabel() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach(el => { if (el.dataset.t !== "procs") el.textContent = t(el.dataset.t); });
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    drawChips(); showBest();
+    if (last) showResult(last.res, last.items, last.isBest);
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+    lang = b.dataset.lang; try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} relabel(); }));
+
+  ["n", "sec"].forEach(id => $(id).addEventListener("input", () => { $(id + "-out").textContent = $(id).value; if (id === "n") showBest(); }));
+
+  // build one run: spread over the chosen processes before repeating one, shuffle the doors
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function buildRun() {
+    const pids = chosen.size ? [...chosen] : BANK.procs.map(p => p.id);
+    const byProc = {};
+    shuffle(BANK.items.filter(it => pids.includes(it.p))).forEach(it => (byProc[it.p] = byProc[it.p] || []).push(it));
+    const n = +$("n").value, picked = [];
+    while (picked.length < n && Object.values(byProc).some(a => a.length))
+      for (const pid of shuffle(Object.keys(byProc))) if (byProc[pid].length && picked.length < n) picked.push(byProc[pid].pop());
+    return picked.map(it => {
+      const order = shuffle(it.c.map((_, i) => i));
+      return { id: it.id, process: it.p, title: title(it.p), q: it.q[lang], choices: order.map(i => it.c[i][lang]),
+               answer: order.indexOf(it.a), explain: it.x[lang], order };
+    });
+  }
+
+  let last = null, runItems = null;
+  function showResult(res, items, isBest) {
+    const byP = {};
+    res.answers.forEach((a, i) => { const it = items[i]; if (!it) return; const r = byP[it.process] = byP[it.process] || { ok: 0, n: 0 }; r.n++; r.ok += a.correct ? 1 : 0; });
+    const rows = Object.entries(byP).sort((a, b) => (a[1].ok / a[1].n) - (b[1].ok / b[1].n));
+    const right = res.answers.filter(a => a.correct).length, c = UI.cols[lang];
+    const href = pid => `../#${pid}`;
+    $("result").innerHTML = `<h2>${esc(t("finish", { g: res.grade }))}${isBest ? `<span class="new">${esc(t("newBest"))}</span>` : ""}</h2>
+      <p>${esc(t("line", { r: right, n: res.answers.length, t: res.time }))}${res.penalty ? esc(t("pen", { p: res.penalty })) : ""}</p>
+      <table><thead><tr><th>${c[0]}</th><th class="n">${c[1]}</th><th class="n">${c[2]}</th><th></th></tr></thead><tbody>
+      ${rows.map(([pid, r]) => `<tr><td>${esc(title(pid))}</td><td class="n">${r.ok}</td><td class="n">${r.n}</td><td class="n">${r.ok < r.n ? `<a href="${href(pid)}">${esc(t("review"))} →</a>` : ""}</td></tr>`).join("")}
+      </tbody></table>
+      <div class="again"><button type="button" class="primary" id="again">${esc(t("restart"))}</button></div>`;
+    $("result").classList.add("show");
+    $("again").addEventListener("click", go);
+  }
+
+  window.TalesRace.onFinish = res => {
+    const d = load(), n = res.answers.length, b = d.best[n];
+    const isBest = !b || rank(res.grade) < rank(b.grade) || (rank(res.grade) === rank(b.grade) && res.time < b.time);
+    if (isBest) d.best[n] = { grade: res.grade, time: res.time, at: new Date().toISOString().slice(0, 10) };
+    d.runs = [{ at: new Date().toISOString(), n, grade: res.grade, time: res.time, right: res.answers.filter(a => a.correct).length,
+                miss: res.answers.map((a, i) => a.correct ? null : runItems[i] && runItems[i].id).filter(Boolean) }, ...(d.runs || [])].slice(0, 30);
+    save(d);
+    last = { res, items: runItems, isBest };
+    showResult(res, runItems, isBest); showBest();
+  };
+
+  function go() {
+    runItems = buildRun();
+    if (!runItems.length) return;
+    last = null; $("result").classList.remove("show"); $("result").innerHTML = "";
+    if (document.activeElement) document.activeElement.blur();  // Enter is the game's "keep running" key
+    window.TalesRace.start(JSON.stringify({ lang, seconds: +$("sec").value, session: Math.random().toString(36).slice(2, 12), items: runItems }));
+  }
+  $("start").addEventListener("click", go);
+  relabel();
+})();
+</script>
+</body>
+</html>
