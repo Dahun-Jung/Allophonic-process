@@ -70,12 +70,12 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; } th.n { text-alig
 #rg-root .rg-msg { padding: 20px; text-align: center; }
 
 /* crosshair */
-#rg-root .rg-cross { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; pointer-events: none; opacity: .35; transition: opacity .15s; z-index: 3; }
+#rg-root .rg-cross { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; will-change: transform; pointer-events: none; opacity: .35; transition: opacity .15s; z-index: 3; }
 #rg-root .rg-cross::before, #rg-root .rg-cross::after { content: ""; position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.55); }
 #rg-root .rg-cross::before { left: 18px; top: 0; width: 2px; height: 38px; }
 #rg-root .rg-cross::after { top: 18px; left: 0; height: 2px; width: 38px; }
 #rg-root .rg-cross span { position: absolute; inset: 9px; border: 2px solid #ff5a4a; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.7); }
-#rg-root .rg-cross.fire { animation: rgFire .16s ease-out; }
+
 @keyframes rgFire { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
 
 /* HUD */
@@ -168,7 +168,7 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; } th.n { text-alig
 
 /* ---- monster tunnel edition: dark in-game HUD ---- */
 #rg-root .rg-fps { background: #050607; border-color: #1d2326; }
-#rg-root .rg-fps .rg-task, #rg-root .rg-fps .rg-score { background: rgba(10,14,16,.72); color: #eef3f1; box-shadow: 0 6px 18px rgba(0,0,0,.45); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.08); }
+#rg-root .rg-fps .rg-task, #rg-root .rg-fps .rg-score { background: rgba(10,14,16,.72); color: #eef3f1; box-shadow: 0 6px 18px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.08); }
 #rg-root .rg-fps .rg-round, #rg-root .rg-fps .rg-score small { color: #9fb2ab; }
 #rg-root .rg-fps .rg-proc { color: #ffd36a; }
 #rg-root .rg-fps .rg-prompt { color: #f2f5f4; }
@@ -240,6 +240,12 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; } th.n { text-alig
   #rg-root .rg-ammo { bottom: 58px; }
   #rg-root .rg-pop { font-size: 22px; } #rg-root .rg-pop.nice { font-size: 16px; }
 }
+
+/* low quality: vignette and hit flash drawn by the page instead of a post-processing pass */
+#rg-root .rg-vig, #rg-root .rg-hitflash { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; }
+#rg-root .rg-low .rg-vig { display: block; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+#rg-root .rg-low .rg-hitflash { display: block; opacity: 0; background: radial-gradient(ellipse at center, rgba(230,40,25,0) 40%, rgba(230,40,25,.9) 100%); }
+#rg-root .rg-sign, #rg-root .rg-stem { will-change: transform; }
 
 .field select { width: 100%; }
 </style>
